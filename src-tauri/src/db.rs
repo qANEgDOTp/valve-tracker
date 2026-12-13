@@ -57,7 +57,7 @@ impl Store {
     pub fn snapshot(&self, account: u32) -> Result<String> {
         let c = self.open()?;
         let mut q = c
-            .prepare("SELECT data FROM matches WHERE account=?1 ORDER BY started DESC,id DESC")
+            .prepare("SELECT CASE WHEN detail IS NULL THEN data ELSE json_set(data,'$.purchases',json_extract(detail,'$.purchases')) END FROM matches WHERE account=?1 ORDER BY started DESC,id DESC")
             .map_err(sql)?;
         let mut rows = q.query([account]).map_err(sql)?;
         let mut result = String::from("[");

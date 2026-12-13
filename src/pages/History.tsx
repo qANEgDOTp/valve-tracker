@@ -2,25 +2,35 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { MatchList } from '../components/Matches'
 import { useTracker } from '../state/Tracker'
-import { modes } from '../data/ru'
+import { modeLabel } from '../services/opendota'
+import { useMemo } from 'react'
 import { gamesLabel } from '../utils/format'
 import type { Match } from '../types/tracker'
 
 const size = 12
 export default function History({ hero, open }: { hero?: string; open: (match: Match) => void }) {
-  const { matches } = useTracker()
+  const { matches, current } = useTracker()
   const [query, setQuery] = useState(hero ?? '')
   const [outcome, setOutcome] = useState('')
   const [mode, setMode] = useState('')
   const [page, setPage] = useState(0)
+  const [days, setDays] = useState(0)
+  const [sort, setSort] = useState('recent')
+  const available = useMemo(() => [...new Set(matches.map(m => m.mode))], [matches])
+  const cutoff = (!current.id ? matches[0]!.time : Date.now()) - days*86400000
   const filtered = matches.filter(game =>
     game.hero.name.toLowerCase().includes(query.trim().toLowerCase()) &&
-    (!outcome || game.won === (outcome === 'win')) && (!mode || game.mode === mode))
+    (!outcome || game.won === (outcome === 'win')) && (!mode || game.mode === mode) && (!days || game.time >= cutoff))
+  if (sort === 'oldest') filtered.reverse()
+  if (sort === 'duration') filtered.sort((a,b) => (b.duration || 0) - (a.duration || 0))
+  if (sort === 'kills') filtered.sort((a,b) => (b.kills || 0) - (a.kills || 0))
   const pages = Math.ceil(filtered.length / size)
   function clear() {
     setPage(0)
     setQuery('')
     setOutcome('')
+    setDays(0)
+    setSort('recent')
     setMode('')
   }
   return <section className="panel">
@@ -33,11 +43,18 @@ export default function History({ hero, open }: { hero?: string; open: (match: M
       </select>
       <select aria-label="Режим" value={mode} onChange={e => setMode(e.target.value)}>
         <option value="">Все режимы</option>
-        {Object.entries(modes).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+        {available.map(key => <option value={key} key={key}>{modeLabel(key)}</option>)}
+      </select>
+      <select aria-label="Период" value={days} onChange={e=>setDays(Number(e.target.value))}>
+        <option value="0">Всё время</option>{[7,30,90,365].map(d=><option key={d} value={d}>{d} дней</option>)}
+      </select>
+      <select aria-label="Сортировка" value={sort} onChange={e=>setSort(e.target.value)}>
+        <option value="recent">Сначала новые</option><option value="oldest">Сначала старые</option>
+        <option value="duration">По длительности</option><option value="kills">По убийствам</option>
       </select>
       <button className="link" onClick={clear}>Сбросить</button>
     </div>
-    <MatchList rows={filtered.slice(page * size, (page + 1) * size)} open={open} />
+    <MatchList extended rows={filtered.slice(page * size, (page + 1) * size)} open={open} />
     {pages ? <div className="pager">
       <span className="mr-auto">{gamesLabel(filtered.length)}</span>
       <button className="icon-button" aria-label="Назад" disabled={!page} onClick={() => setPage(page - 1)}><ChevronLeft size={18} /></button>

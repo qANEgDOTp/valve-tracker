@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { accountID } from '../services/opendota'
 import { useTracker } from '../state/Tracker'
+import { Preferences } from '../components/Preferences'
 import { Modal } from '../components/Modal'
 
 export default function Settings({ compact, setCompact }: { compact: boolean; setCompact: (value: boolean) => void }) {
@@ -31,12 +32,13 @@ export default function Settings({ compact, setCompact }: { compact: boolean; se
         <p>{current.synced ? new Date(current.synced * 1000).toLocaleString('ru-RU') : 'Ещё не выполнялась'}</p></div>
         <button className="link ml-auto" disabled={busy} onClick={() => sync()}>Обновить сейчас</button>
       </div>
+      <Preferences key={current.id + "/" + current.days + "/" + current.interval} />
       <div className="setting"><div><strong>Локальный кеш</strong><p>Матчи этого профиля и общие изображения</p></div>
         <button className="link ml-auto" disabled={busy} onClick={() => setConfirm(true)}>Очистить кеш</button></div>
     </section>}
     <section className="panel padded">
       <h2>Интерфейс</h2>
-      <div className="setting"><strong>Язык</strong><span>Русский</span></div>
+      <div className="setting"><strong>Язык</strong><select className="ml-auto" aria-label="Язык"><option value="ru">Русский</option></select></div>
       <div className="setting"><strong>Свернуть боковую панель</strong>
         <button className="switch" role="switch" aria-checked={compact} aria-label="Свернуть боковую панель" onClick={() => setCompact(!compact)} />
       </div>

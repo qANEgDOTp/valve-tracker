@@ -4,6 +4,7 @@ use tauri::Manager;
 mod api;
 mod commands;
 mod db;
+mod personal;
 mod sync;
 #[cfg(test)]
 mod tests;
@@ -35,7 +36,12 @@ fn main() {
             commands::cancel,
             commands::image,
             commands::clear,
-            commands::detail
+            commands::detail,
+            personal::ratings,
+            personal::edit_rating,
+            personal::goal,
+            personal::settings,
+            personal::export_csv
         ])
         .run(tauri::generate_context!())
         .expect("Dota Tracker failed to start");

@@ -1,23 +1,74 @@
-import { Trend, type TrendProps } from '../components/Trend'
+import { useState } from 'react'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useTracker } from '../state/Tracker'
-import { summarize } from '../utils/stats'
-import { gamesLabel, kda, number, percent } from '../utils/format'
+import { date, gamesLabel, kda, number, percent } from '../utils/format'
+import { bySuccess, heroStats, summarize } from '../utils/stats'
+import { byDuration, consistency, daily, longest, periods } from '../utils/analysis'
+import type { Match } from '../types/tracker'
+import { Artwork } from '../components/Artwork'
 
-export default function Analytics(props: TrendProps) {
-  const { matches } = useTracker()
+const metrics = {rate:'Винрейт, %',kda:'KDA',gpm:'GPM',xpm:'XPM',count:'Матчи'}
+export function Durations({ games }: { games: Match[] }) {
+  return <section className="panel padded">
+    <h2>Винрейт по длительности</h2>
+    <div className="samples">{byDuration(games).map(row=><div key={row.label}>
+      <p>{row.label}</p><strong>{percent(row.rate)}</strong><span>{gamesLabel(row.count)}</span>
+    </div>)}</div>
+  </section>
+}
+export default function Analytics() {
+  const { matches,current }=useTracker()
+  const [days,setDays]=useState(30)
+  const [field,setField]=useState<keyof typeof metrics>('rate')
+  const now=current.id ? Date.now() : matches[0]!.time
+  const [games,previous]=periods(matches,days,now)
+  const row=summarize(games), before=summarize(previous)
+  const delta=row.rate-before.rate
+  const best=bySuccess(heroStats(games))
+  const stdev=consistency(games)
+  const chart=daily(games,days,now)
+  const quality = Number.isFinite(delta) && row.victories+row.losses>=5 && before.victories+before.losses>=5
   return <>
     <section className="panel padded">
-      <h2>Винрейт за последние матчи</h2>
-      <div className="samples">
-        {[10,20,50,100].map(count => {
-          const row = summarize(matches.slice(0, count))
-          return <div key={count}><p>{gamesLabel(count)}</p>
-            <strong>{percent(row.rate)}</strong>
-            <span>{kda(row.kda)} KDA · {number(row.gpm)} GPM</span>
-          </div>
-        })}
+      <div className="section-head">
+        <h2>Сравнение периодов</h2>
+        <div className="segmented">{[7,30,90].map(n=><button aria-pressed={days===n} key={n} onClick={()=>setDays(n)}>{n} дней</button>)}</div>
+      </div>
+      <p className="mt-3 text-muted">Последние {days} дней и предыдущие {days} дней по загруженной истории</p>
+      <div className="samples">{[
+        ['Матчи',number(row.count),number(before.count)],['Винрейт',percent(row.rate),percent(before.rate)],
+        ['Средний KDA',kda(row.kda),kda(before.kda)],['GPM / XPM',number(row.gpm)+' / '+number(row.xpm),number(before.gpm)+' / '+number(before.xpm)]
+      ].map(([name,now,old])=><div key={name}><p>{name}</p><strong>{now}</strong><span>Ранее · {old}</span></div>)}</div>
+      <p className="mt-5">{quality ? Math.abs(delta)<0.05 ? 'Винрейт почти не изменился.' :
+        'Винрейт ' + (delta>0?'вырос':'снизился')+' на '+Math.abs(delta).toFixed(1).replace('.',',')+' п. п.' :
+        'Для сравнения винрейта нужно хотя бы по 5 игр с известным исходом в каждом периоде.'}</p>
+      <p className="text-muted mt-2">Самая длинная серия побед · {longest(games,true)}. Серия поражений · {longest(games,false)}.</p>
+      <p className="text-muted mt-2">{Number.isFinite(stdev) ? 'Коэффициент вариации KDA · '+percent(stdev)+'. Чем он меньше, тем стабильнее KDA.' : 'Пока мало данных для оценки стабильности KDA.'}</p>
+    </section>
+    <section className="panel padded">
+      <div className="section-head"><h2>Показатели по дням</h2>
+        <div className="segmented">{(Object.keys(metrics) as (keyof typeof metrics)[]).map(key=><button aria-pressed={field===key} key={key} onClick={()=>setField(key)}>{metrics[key]}</button>)}</div>
+      </div>
+      <div className="chart rating-chart">
+        <ResponsiveContainer height="100%" width="100%" minWidth={0}>
+          <AreaChart data={chart} margin={{top:15,right:25,bottom:5}}>
+            <CartesianGrid vertical={false} stroke="#363639" strokeDasharray="4 4"/>
+            <XAxis dataKey="time" tickFormatter={date} tick={{fill:'#aaaab1'}} minTickGap={28} tickMargin={8} axisLine={false} tickLine={false}/>
+            <YAxis tick={{fill:'#aaaab1'}} axisLine={false} tickLine={false} domain={field==='rate'?[0,100]:[0,'auto']} />
+            <Tooltip labelFormatter={v=>date(Number(v))} contentStyle={{backgroundColor:'#161618',borderColor:'#33333a'}} />
+            <Area name={metrics[field]} dataKey={field} type="linear" stroke="#6ac4ff" fill="#268ce73d" strokeWidth={2} dot={{r:2.4}} isAnimationActive={false}/>
+          </AreaChart>
+        </ResponsiveContainer>
       </div>
     </section>
-    <Trend {...props} />
+    <Durations games={games}/>
+    <section className="panel padded">
+      <h2>Успешные герои за период</h2>
+      <p className="text-muted my-3">От 20 матчей с известным результатом на герое</p>
+      {best.length ? best.slice(0,6).map(r=><div className="record" key={r.hero.id}>
+        <span className="portrait"><Artwork asset={'heroes:'+r.hero.id} />{r.hero.name}</span>
+        <span>{gamesLabel(r.count)}</span><span>{kda(r.kda)} KDA</span><strong>{percent(r.rate)}</strong>
+      </div>) : <p>Ни один герой пока не набрал достаточно матчей.</p>}
+    </section>
   </>
 }

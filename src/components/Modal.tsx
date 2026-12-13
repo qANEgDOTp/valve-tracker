@@ -1,9 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
-type Props = { title: string; close: () => void; children: ReactNode }
+type Props = { wide?: boolean; title: string; close: () => void; children: ReactNode }
 
-export function Modal({ title, close, children }: Props) {
+export function Modal({ wide, title, close, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current!
@@ -11,7 +11,7 @@ export function Modal({ title, close, children }: Props) {
     return () => element.close()
   }, [])
   return (
-    <dialog ref={dialog} onCancel={close} aria-label={title} className="panel modal"
+    <dialog ref={dialog} onCancel={close} aria-label={title} className={wide ? 'panel modal wide' : 'panel modal'}
       onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div>
         <div className="flex items-center justify-between mb-5">

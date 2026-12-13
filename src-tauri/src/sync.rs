@@ -146,7 +146,11 @@ pub async fn detail(db: &Store, api: &Api, id: u32, mid: i64) -> Result<Value> {
             row
         })
         .collect::<Vec<_>>();
-    let saved = json!({"players":roster,"radiant":m["radiant_score"],"dire":m["dire_score"]});
+    let purchases = roster
+        .iter()
+        .find(|p| p["account_id"].as_u64() == Some(id as u64))
+        .map(|p| p["purchases"].clone());
+    let saved = json!({"purchases":purchases,"players":roster,"radiant":m["radiant_score"],"dire":m["dire_score"]});
     db.open()?
         .execute(
             "UPDATE matches SET detail=?1 WHERE account=?2 AND id=?3",

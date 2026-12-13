@@ -7,6 +7,7 @@ import { date, gamesLabel, hour, lossesLabel, percent, winsLabel } from '../util
 import { series, victories, losses, rate } from '../utils/stats'
 
 export type TrendProps = {
+  games?: Match[]
   period: WindowSize
   setPeriod: (count: WindowSize) => void
   open: (m: Match) => void
@@ -14,11 +15,12 @@ export type TrendProps = {
 const options = [10, 20, 50, 100] as const
 const tip = 'Точка показывает долю побед за 10 игр, включая этот матч. Полоски внизу открывают детали матчей.'
 
-export function Trend({ period, setPeriod, open }: TrendProps) {
-  const { matches } = useTracker()
+export function Trend({ games, period, setPeriod, open }: TrendProps) {
+  const { matches: history } = useTracker()
+  const matches = games || history
   const points = useMemo(() => series(matches, period), [period, matches])
   const wins = victories(matches.slice(0, period))
-  const labels = points.map((p, i) => ({ ...p, x: i, label: date(p.game.time) }))
+  const labels = points.map((p,i) => ({ ...p, value: Number.isFinite(p.value) ? p.value : null, x:i, label:date(p.game.time) }))
   const tickCount = Math.min(points.length, period === 10 ? 5 : 6)
   const ticks = Array.from({ length: tickCount }, (_, i) => Math.round(i * (points.length - 1) / Math.max(1,tickCount - 1)))
   return <section className="panel trend">
@@ -56,7 +58,7 @@ export function Trend({ period, setPeriod, open }: TrendProps) {
               return <div className="chart-tip">
                 <strong>{p.label}, {hour(p.game.time)} · {p.game.hero.name}</strong>
                 <p className={p.game.won ? 'text-win' : 'text-loss'}>{p.game.won === null ? 'Нет исхода' : p.game.won ? 'Победа' : 'Поражение'}</p>
-                <p>Винрейт за {gamesLabel(p.window)} · {percent(p.value)}</p>
+                <p>Винрейт за {gamesLabel(p.window)} · {percent(p.value ?? NaN)}</p>
               </div>
             }} />
           <Area type="monotone" dataKey="value" stroke="#5abafa" strokeWidth={2.6} fill="url(#fill-rate)"

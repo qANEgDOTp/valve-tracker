@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as api from '../services/native'
 import * as demo from '../data/demo'
 import { heroStats, summarize } from '../utils/stats'
@@ -30,7 +30,7 @@ function useStore() {
       const list = api.desktop ? await api.accounts() : []
       const account = list.find(a => a.id === id) ?? sample
       const games = account.id ? await api.history(account.id) : demo.matches
-      const mmr = account.id ? [] : demoRatings
+      const mmr = account.id ? await api.request<Rating[]>('ratings', { id: account.id }) : demoRatings
       if (turn !== serial.current) return
       setProfiles(list)
       setCurrent(account)
@@ -72,7 +72,30 @@ function useStore() {
       setError('')
     } catch (e) { setError(String(e)) }
   }
-  return { profiles, current, matches, rows, total, ratings, progress, busy, error, ready, setError,
+  const notePurchases = useCallback((account: number, mid: number, purchases: string[]) => {
+    if (account === current.id) setMatches(previous => previous.map(m => m.id === mid ? {...m, purchases} : m))
+  }, [current.id])
+  async function saveRating(value: number, record: number | null) {
+    if (!current.id) {
+      setRatings(old => record == null ? [...old, {id:old.length+1,time:Date.now(),value}] :
+        old.map(r => r.id === record ? {...r,value} : r))
+    } else {
+      const result = await api.request<Rating[]>('edit_rating',{id:current.id,record,value})
+      if (String(current.id) === localStorage.getItem('tracker.account')) setRatings(result)
+    }
+  }
+  async function saveGoal(value: number | null) {
+    if (current.id) await api.request('goal',{id:current.id,value})
+    setCurrent(old => old.id === current.id ? {...old,goal:value} : old)
+  }
+  useEffect(() => {
+    if (!current.id || !current.interval || busy) return
+    const timer = window.setInterval(() => {
+      if (navigator.onLine && !running.current) void sync(current.id)
+    }, current.interval * 60000)
+    return () => clearInterval(timer)
+  }, [current.id,current.interval,busy])
+  return { saveGoal, saveRating, notePurchases, profiles, current, matches, rows, total, ratings, progress, busy, error, ready, setError,
     sync, clear, select, cancel: () => api.request('cancel').catch(e => setError(String(e))) }
 }
 const Store = createContext<ReturnType<typeof useStore> | null>(null)

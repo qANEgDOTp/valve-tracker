@@ -1,7 +1,7 @@
 import { useTracker } from './state/Tracker'
 import { X } from 'lucide-react'
 import './styles/live.css'
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Chrome } from './components/Chrome'
 import { Modal } from './components/Modal'
 import { MatchInfo } from './components/Matches'
@@ -24,7 +24,9 @@ export default function App() {
   const [period, setPeriod] = useState<WindowSize>(20)
   const [hero, setHero] = useState<string>()
   const [match, setMatch] = useState<Match>()
-  const [compact, setCompact] = useState(false)
+  const [compact, setCompact] = useState(() => localStorage.getItem('tracker.compact') === '1')
+  useEffect(() => { localStorage.setItem('tracker.compact', compact ? '1' : '0') }, [compact])
+  useEffect(() => { setMatch(undefined); setHero(undefined) }, [current.id])
   const content = useRef<HTMLElement>(null)
   const navigate: Navigate = (next, selected) => {
     setPage(next)
@@ -45,14 +47,14 @@ export default function App() {
           <Suspense fallback={<p role="status">Открываем раздел…</p>}>
             {page === 'home' && <Home {...trend} navigate={navigate} />}
             {page === 'matches' && <History key={hero} hero={hero} open={setMatch} />}
-            {page === 'heroes' && <Heroes navigate={navigate} selected={hero} />}
-            {page === 'analytics' && <Analytics {...trend} />}
+            {page === 'heroes' && <Heroes open={setMatch} navigate={navigate} selected={hero} />}
+            {page === 'analytics' && <Analytics />}
             {page === 'rating' && <Rating />}
             {page === 'settings' && <Settings compact={compact} setCompact={setCompact} />}
           </Suspense>}
         </div>
       </main>
-      {match && <Modal title="Детали матча" close={() => setMatch(undefined)}>
+      {match && <Modal wide={!!current.id} title={current.id ? 'Матч №' + match.id : 'Детали матча'} close={() => setMatch(undefined)}>
         <MatchInfo match={match} navigate={navigate} />
       </Modal>}
     </Chrome>
