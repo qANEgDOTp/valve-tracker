@@ -31,6 +31,17 @@
 .details-grid dd { color: var(--color-main); margin-top: 3px; font-weight: 560; }
 .filters, .pager { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: var(--pad); }
 .filters { gap: 16px; }
+.table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+.table-sort:hover { color: var(--color-accent); }
+.table-sort span { color: var(--color-accent); font-size: .9em; }
 .search { position: relative; color: var(--color-muted); flex: 1 1 160px; max-width: 410px; }
 .search svg { position: absolute; top: 11px; left: 12px; }
 select, input { height: 39px; border-radius: 6px; padding: 0 12px; color: #d5e3f3; border: 1px solid #37373d; background: #101012; }

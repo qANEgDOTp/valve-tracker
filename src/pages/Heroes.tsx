@@ -88,6 +88,8 @@ export default function Heroes({navigate,selected,open}:{navigate:Navigate;selec
   const [table,setTable]=useState(false)
   const [minimum,setMinimum]=useState(0)
   const [compare,setCompare]=useState(false)
+  const [tableSort,setTableSort]=useState('count')
+  const [tableDirection,setTableDirection]=useState<'asc'|'desc'>('desc')
   const chosen=rows.find(r=>r.hero.name===selected)
   const last=useMemo(()=>{
     const result=new Map<string,number>()
@@ -102,6 +104,19 @@ export default function Heroes({navigate,selected,open}:{navigate:Navigate;selec
   </section>
   const ordered=order==='rate' ? bySuccess(rows) : order==='kda' ? [...rows].sort((a,b)=>(b.kda||0)-(a.kda||0)) : rows
   const results=ordered.filter(r=>r.count>=minimum && r.hero.name.toLowerCase().includes(query.toLowerCase().trim()))
+  const tableRows=[...results].sort((a,b)=>{
+    const value=(row: HeroStats) => tableSort==='hero' ? row.hero.name.toLocaleLowerCase() :
+      tableSort==='last' ? (last.get(row.hero.id) ?? 0) : row[tableSort as keyof HeroStats] as number
+    const left=value(a), right=value(b)
+    const result=typeof left==='string' ? left.localeCompare(right as string,'ru') :
+      (Number.isNaN(left) ? -1 : Number.isNaN(right as number) ? 1 : left-(right as number))
+    return (tableDirection==='asc' ? 1 : -1)*result || a.hero.name.localeCompare(b.hero.name,'ru')
+  })
+  function sortTable(key: string) {
+    if (tableSort===key) setTableDirection(direction=>direction==='asc'?'desc':'asc')
+    else { setTableSort(key); setTableDirection(key==='hero'?'asc':'desc') }
+  }
+  const headers=[['hero','Герой'],['count','Матчи'],['victories','В'],['losses','П'],['rate','Винрейт'],['kda','KDA'],['gpm','GPM'],['xpm','XPM'],['last','Посл. игра']] as const
   return <>
     <div className="panel filters">
       <label className="search"><Search size={17}/>
@@ -121,8 +136,10 @@ export default function Heroes({navigate,selected,open}:{navigate:Navigate;selec
     </div>
     {compare && rows.length>=2 && <Compare rows={rows}/>}
     {table ? <div className="panel scroll-table"><table>
-      <thead><tr>{['Герой','Матчи','В','П','Винрейт','KDA','GPM','XPM','Посл. игра'].map(n=><th key={n}>{n}</th>)}</tr></thead>
-      <tbody>{results.map(r=><tr key={r.hero.id}>
+      <thead><tr>{headers.map(([key,name])=><th key={key} aria-sort={tableSort===key ? tableDirection==='asc'?'ascending':'descending' : 'none'}>
+        <button className="table-sort" onClick={()=>sortTable(key)} title="Изменить порядок сортировки">{name}<span aria-hidden="true">{tableSort===key ? tableDirection==='asc'?' ↑':' ↓' : ' ↕'}</span></button>
+      </th>)}</tr></thead>
+      <tbody>{tableRows.map(r=><tr key={r.hero.id}>
         <td><button className="portrait" onClick={()=>navigate('heroes',r.hero.name)}>
           <Artwork asset={'heroes:'+r.hero.id}/>{r.hero.name}</button></td>
         {[r.count,r.victories,r.losses,percent(r.rate),kda(r.kda),number(r.gpm),number(r.xpm),date(last.get(r.hero.id)!)].map((v,i)=><td key={i}>{v}</td>)}
