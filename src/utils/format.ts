@@ -18,3 +18,6 @@ export const plural = (n: number, one: string, few: string, many: string) =>
 export const gamesLabel = (n: number) => number(n) + ' ' + plural(n, 'матч', 'матча', 'матчей')
 export const winsLabel = (n: number) => number(n) + ' ' + plural(n, 'победа', 'победы', 'побед')
 export const lossesLabel = (n: number) => number(n) + ' ' + plural(n, 'поражение', 'поражения', 'поражений')
+
+const fullDate = new Intl.DateTimeFormat(locale, { year: '2-digit', month: '2-digit', day: '2-digit' })
+export const matchDate = (time:number) => time ? (new Date(time).getFullYear() === new Date().getFullYear() ? date(time) : fullDate.format(time)) : '—'

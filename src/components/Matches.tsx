@@ -4,7 +4,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react'
 import { modeLabel } from '../services/opendota'
 import { Artwork } from './Artwork'
 import { number } from '../utils/format'
-import { date, duration, hour, kda } from '../utils/format'
+import { date, duration, hour, kda, matchDate } from '../utils/format'
 import { ratio } from '../utils/stats'
 import type { Match, Navigate } from '../types/tracker'
 
@@ -27,7 +27,7 @@ export function MatchList({ rows, open, extended }: { extended?: boolean; rows: 
       <span><Result won={m.won} /></span><Score game={m} />
       <span>{kda(ratio(m))}</span><span>{number(m.gpm)}</span><span>{number(m.xpm)}</span>
       <span>{duration(m.duration)}</span><span title={modeLabel(m.mode)}>{modeLabel(m.mode)}</span>
-      <span>{date(m.time)}, {hour(m.time)}</span>
+      <span>{matchDate(m.time)}, {hour(m.time)}</span>
       {extended && <><span>{number(m.creeps)}</span><Items ids={m.items} /></>}
       <ChevronRight size={16} />
     </button>)}

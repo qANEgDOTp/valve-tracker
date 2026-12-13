@@ -108,3 +108,130 @@ fn live_sync() {
         assert_eq!(icon, api.image(db, key).await.unwrap());
     });
 }
+
+#[test]
+fn manual_entries_survive_cleanup() {
+    let temp = Temp::new();
+    let db = &temp.0;
+    for id in [12, 23] {
+        db.profile(id, &json!({"profile":{"account_id":id}}))
+            .unwrap();
+    }
+    db.edit_rating(12, None, 4100).unwrap();
+    assert!(db.edit_rating(23, Some(1), 42).is_err());
+    db.edit_rating(12, Some(1), 4200).unwrap();
+    db.clear(12).unwrap();
+    assert!(db.ratings(23).unwrap().is_empty());
+    let ratings = serde_json::to_value(db.ratings(12).unwrap()).unwrap();
+    assert_eq!(ratings[0]["value"], 4200);
+    assert!(db.edit_rating(12, None, 50001).is_err());
+}
+
+#[test]
+fn disk_history_and_csv() {
+    let temp = Temp::new();
+    let db = &temp.0;
+    db.profile(1, &json!({"profile":{"account_id":1}})).unwrap();
+    let time = crate::db::now();
+    let rows=(1..=20000).map(|i|json!({"match_id":i,"hero_id":1,"kills":4,"deaths":1,"assists":3,"radiant_win":true,"player_slot":128,"start_time":time-1000*i})).collect::<Vec<_>>();
+    db.save_page(1, &rows, 0, Some(20000), true).unwrap();
+    let reopened = Store::new(db.0.parent().unwrap().to_owned()).unwrap();
+    let snapshot = reopened.snapshot(1).unwrap();
+    assert_eq!(
+        serde_json::from_str::<Vec<serde_json::Value>>(&snapshot)
+            .unwrap()
+            .len(),
+        20000
+    );
+    let export = crate::personal::csv(&reopened, 1).unwrap();
+    assert_eq!(export.lines().count(), 20001);
+    assert!(export.contains("Anti-Mage;Поражение;4;1;3;7,00;"));
+    assert!(db.preferences(1, 1, 2).is_err());
+    db.preferences(1, 90, 30).unwrap();
+    let state = db.state(1).unwrap();
+    assert!(state.3 > 7700 && state.3 < 7800 && !state.1);
+}
+#[test]
+fn offline_cache_and_quota() {
+    let temp = Temp::new();
+    let db = &temp.0;
+    db.profile(1, &json!({"profile":{"account_id":1}})).unwrap();
+    db.save_page(
+        1,
+        &[json!({"match_id":55,"start_time":1000})],
+        0,
+        Some(55),
+        true,
+    )
+    .unwrap();
+    let c = db.open().unwrap();
+    c.execute("UPDATE quota SET until_time=?1", [crate::db::now() + 600])
+        .unwrap();
+    c.execute(
+        "UPDATE matches SET detail=?1",
+        [json!({"players":[{}],"purchases":["blink"]}).to_string()],
+    )
+    .unwrap();
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    rt.block_on(async {
+        let api = Api::new().unwrap();
+        assert!(sync::sync(db, &api, 1, |_| {})
+            .await
+            .unwrap_err()
+            .contains("Лимит"));
+        assert_eq!(
+            sync::detail(db, &api, 1, 55).await.unwrap()["purchases"][0],
+            "blink"
+        );
+        assert!(db.snapshot(1).unwrap().contains("blink"));
+        assert!(sync::detail(db, &api, 2, 55).await.is_err());
+        assert!(api.image(db, "heroes:../test".into()).await.is_err());
+    });
+    assert!(db.profile(1, &json!({"profile":null})).is_err());
+    assert_eq!(db.state(1).unwrap().3, 1);
+}
+
+#[test]
+#[ignore = "checks interrupted pagination against the public API"]
+fn live_resume_two_pages() {
+    let temp = Temp::new();
+    let db = &temp.0;
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    rt.block_on(async {
+        let api = Api::new().unwrap();
+        let id = 86745912;
+        for page in [1, 2] {
+            let result = sync::sync(db, &api, id, |count| {
+                if count >= page * 300 {
+                    api.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
+                }
+            })
+            .await;
+            if let Err(e) = result {
+                assert!(e.contains("остановлена"), "{e}");
+            }
+            let (_, done, _, n) = db.state(id).unwrap();
+            println!("page {page} · {n} matches");
+            assert!(n >= page * 300);
+            if done {
+                break;
+            }
+        }
+        let rows: Vec<serde_json::Value> = serde_json::from_str(&db.snapshot(id).unwrap()).unwrap();
+        let mid = rows.iter().find(|m| m["game_mode"] == 22).unwrap()["match_id"]
+            .as_i64()
+            .unwrap();
+        let teams = sync::detail(db, &api, id, mid).await.unwrap();
+        println!(
+            "roster · {} players",
+            teams["players"].as_array().unwrap().len()
+        );
+        assert_eq!(teams["players"].as_array().unwrap().len(), 10);
+    });
+}

@@ -16,7 +16,7 @@ export function accountID(raw: string) {
 }
 export function heroFor(id: unknown): Hero {
   const code = numeric(id)
-  return heroes.get(code) ?? { id: '', name: code ? 'Герой №' + code : 'Неизвестный герой' }
+  return heroes.get(code) ?? { id: code ? 'unknown_' + code : '', name: code ? 'Герой №' + code : 'Неизвестный герой' }
 }
 export function gameMode(m: Raw): string {
   const mode = numeric(m.game_mode)

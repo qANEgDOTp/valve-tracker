@@ -42,7 +42,7 @@ export function Artwork({ asset, alt = '', className, title }: {
   const [loaded, setLoaded] = useState<{key: string; data: string}>()
   const src = loaded?.key === asset ? loaded.data : source(asset)
   useEffect(() => {
-    if (src || !ref.current || asset.endsWith(':') || !asset) return
+    if (src || !ref.current || asset.endsWith(':') || asset.includes(':unknown_') || !asset) return
     let mounted = true
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return

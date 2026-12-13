@@ -26,7 +26,7 @@ export function Metrics() {
       <span><Swords />Всего матчей</span>
       <div><strong>{number(total.count)}</strong>
         <div className="winloss" title={winsLabel(total.victories) + ', ' + lossesLabel(total.losses)}>
-          <b className="text-win">{total.victories} В</b><b className="text-loss">{total.losses} П</b>
+          <b className="text-win">{number(total.victories)} В</b><b className="text-loss">{number(total.losses)} П</b>
         </div>
       </div>
     </div>

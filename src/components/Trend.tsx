@@ -19,7 +19,9 @@ export function Trend({ games, period, setPeriod, open }: TrendProps) {
   const { matches: history } = useTracker()
   const matches = games || history
   const points = useMemo(() => series(matches, period), [period, matches])
-  const wins = victories(matches.slice(0, period))
+  const selected = matches.slice(0, period)
+  const wins = victories(selected)
+  const unknown = selected.length - wins - losses(selected)
   const labels = points.map((p,i) => ({ ...p, value: Number.isFinite(p.value) ? p.value : null, x:i, label:date(p.game.time) }))
   const tickCount = Math.min(points.length, period === 10 ? 5 : 6)
   const ticks = Array.from({ length: tickCount }, (_, i) => Math.round(i * (points.length - 1) / Math.max(1,tickCount - 1)))
@@ -32,9 +34,10 @@ export function Trend({ games, period, setPeriod, open }: TrendProps) {
       </div>
     </div>
     <div className="trend-info">
-      <strong>{percent(rate(matches.slice(0, period)))}</strong>
-      <span className="text-win">{winsLabel(wins)}</span><span className="text-loss">{lossesLabel(losses(matches.slice(0,period)))}</span>
-      <span className="key" title={tip} tabIndex={0} aria-label={tip}><i />Винрейт за 10 игр <Info size={14} /></span>
+      <strong>{percent(rate(selected))}</strong>
+      <span className="text-win">{winsLabel(wins)}</span><span className="text-loss">{lossesLabel(losses(selected))}</span>
+      {unknown>0 && <span className="text-muted" title="Исход неизвестен">? {unknown}</span>}
+      <span className="key" title={tip} tabIndex={0} aria-label={tip}><i />Винрейт за {gamesLabel(Math.min(10,matches.length))} <Info size={14} /></span>
     </div>
     <div className="chart">
       <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 500, height: 160 }}>

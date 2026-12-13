@@ -25,6 +25,7 @@ export default function History({ hero, open }: { hero?: string; open: (match: M
   if (sort === 'duration') filtered.sort((a,b) => (b.duration || 0) - (a.duration || 0))
   if (sort === 'kills') filtered.sort((a,b) => (b.kills || 0) - (a.kills || 0))
   const pages = Math.ceil(filtered.length / size)
+  const active = Math.max(0,Math.min(page,pages-1))
   function clear() {
     setPage(0)
     setQuery('')
@@ -54,12 +55,12 @@ export default function History({ hero, open }: { hero?: string; open: (match: M
       </select>
       <button className="link" onClick={clear}>Сбросить</button>
     </div>
-    <MatchList extended rows={filtered.slice(page * size, (page + 1) * size)} open={open} />
+    <MatchList extended rows={filtered.slice(active * size, (active + 1) * size)} open={open} />
     {pages ? <div className="pager">
       <span className="mr-auto">{gamesLabel(filtered.length)}</span>
-      <button className="icon-button" aria-label="Назад" disabled={!page} onClick={() => setPage(page - 1)}><ChevronLeft size={18} /></button>
-      {page + 1} из {pages}
-      <button className="icon-button" aria-label="Далее" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}><ChevronRight size={18} /></button>
+      <button className="icon-button" aria-label="Назад" disabled={!active} onClick={() => setPage(active - 1)}><ChevronLeft size={18} /></button>
+      {active + 1} из {pages}
+      <button className="icon-button" aria-label="Далее" disabled={active + 1 >= pages} onClick={() => setPage(active + 1)}><ChevronRight size={18} /></button>
     </div> : <p className="empty">По этим фильтрам матчей нет.</p>}
   </section>
 }

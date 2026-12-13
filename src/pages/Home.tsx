@@ -21,7 +21,7 @@ function Profile({ navigate }: { navigate: Navigate }) {
     </>}
     <Artwork asset={player.id ? 'avatar:' + (player.avatar || '') : player.avatar!} className="avatar" alt={'Аватар ' + player.name} />
     <div className="identity">
-      <h2>{player.name}</h2>
+      <h2 title={player.name}>{player.name}</h2>
       <div className="rank">
         {player.tier && player.tier >= 10 ? <Artwork asset={'rank:' + Math.floor(player.tier / 10)} /> : null}
         <span>{rankName(player.tier)}</span>

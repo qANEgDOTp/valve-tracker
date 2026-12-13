@@ -41,6 +41,8 @@ export default function App() {
         <div className="content" key={current.id}>
           {progress !== null && <div className="notice" role="status"><span>{progress ? 'Сохранено матчей · ' + progress : 'Подключение к OpenDota…'}</span><button className="link" onClick={cancel}>Остановить</button></div>}
           {error && <div className="notice warning" role="alert">{error}<button aria-label="Скрыть" onClick={() => setError('')}><X size={17} /></button></div>}
+          {ready && current.id > 0 && !current.complete && matches.length > 0 && !error && progress === null &&
+            <div className="notice">Сохранена часть истории. Обновите статистику для продолжения загрузки.</div>}
           {!ready ? <p>Загрузка локальных данных…</p> :
            !matches.length && !['settings','rating'].includes(page) ?
              <section className="panel padded"><h2>Сохранённых матчей нет</h2><p className="text-muted my-3">Обновите историю или проверьте доступность статистики в Dota 2.</p><button className="link" onClick={() => navigate('settings')}>Настройки аккаунта</button></section> :
