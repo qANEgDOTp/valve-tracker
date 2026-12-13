@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { MatchList } from '../components/Matches'
-import { matches } from '../data/demo'
+import { useTracker } from '../state/Tracker'
 import { modes } from '../data/ru'
 import { gamesLabel } from '../utils/format'
 import type { Match } from '../types/tracker'
 
 const size = 12
 export default function History({ hero, open }: { hero?: string; open: (match: Match) => void }) {
+  const { matches } = useTracker()
   const [query, setQuery] = useState(hero ?? '')
   const [outcome, setOutcome] = useState('')
   const [mode, setMode] = useState('')

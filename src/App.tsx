@@ -1,3 +1,6 @@
+import { useTracker } from './state/Tracker'
+import { X } from 'lucide-react'
+import './styles/live.css'
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Chrome } from './components/Chrome'
 import { Modal } from './components/Modal'
@@ -16,6 +19,7 @@ const Rating = lazy(() => import('./pages/Rating'))
 const Settings = lazy(() => import('./pages/Settings'))
 
 export default function App() {
+  const { current, progress, cancel, error, setError, ready, matches } = useTracker()
   const [page, setPage] = useState<Page>('home')
   const [period, setPeriod] = useState<WindowSize>(20)
   const [hero, setHero] = useState<string>()
@@ -32,7 +36,12 @@ export default function App() {
   return (
     <Chrome {...{ page, navigate, compact, setCompact }}>
       <main ref={content} aria-label={labels[page]} tabIndex={-1}>
-        <div className="content">
+        <div className="content" key={current.id}>
+          {progress !== null && <div className="notice" role="status"><span>{progress ? 'Сохранено матчей · ' + progress : 'Подключение к OpenDota…'}</span><button className="link" onClick={cancel}>Остановить</button></div>}
+          {error && <div className="notice warning" role="alert">{error}<button aria-label="Скрыть" onClick={() => setError('')}><X size={17} /></button></div>}
+          {!ready ? <p>Загрузка локальных данных…</p> :
+           !matches.length && !['settings','rating'].includes(page) ?
+             <section className="panel padded"><h2>Сохранённых матчей нет</h2><p className="text-muted my-3">Обновите историю или проверьте доступность статистики в Dota 2.</p><button className="link" onClick={() => navigate('settings')}>Настройки аккаунта</button></section> :
           <Suspense fallback={<p role="status">Открываем раздел…</p>}>
             {page === 'home' && <Home {...trend} navigate={navigate} />}
             {page === 'matches' && <History key={hero} hero={hero} open={setMatch} />}
@@ -40,7 +49,7 @@ export default function App() {
             {page === 'analytics' && <Analytics {...trend} />}
             {page === 'rating' && <Rating />}
             {page === 'settings' && <Settings compact={compact} setCompact={setCompact} />}
-          </Suspense>
+          </Suspense>}
         </div>
       </main>
       {match && <Modal title="Детали матча" close={() => setMatch(undefined)}>

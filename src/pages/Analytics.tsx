@@ -1,9 +1,10 @@
 import { Trend, type TrendProps } from '../components/Trend'
-import { matches } from '../data/demo'
+import { useTracker } from '../state/Tracker'
 import { summarize } from '../utils/stats'
 import { gamesLabel, kda, number, percent } from '../utils/format'
 
 export default function Analytics(props: TrendProps) {
+  const { matches } = useTracker()
   return <>
     <section className="panel padded">
       <h2>Винрейт за последние матчи</h2>

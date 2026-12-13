@@ -1,37 +1,45 @@
 import { useState } from 'react'
 import { ArrowRight, ChevronRight, Star } from 'lucide-react'
-import { matches, player } from '../data/demo'
-import { bySuccess, heroStats } from '../utils/stats'
+import { useTracker } from '../state/Tracker'
+import { rankName } from '../services/opendota'
+import { Artwork } from '../components/Artwork'
+import { bySuccess } from '../utils/stats'
 import { gamesLabel, number, percent } from '../utils/format'
 import type { Navigate } from '../types/tracker'
 import { MatchList } from '../components/Matches'
 import { Trend, type TrendProps } from '../components/Trend'
 import { Metrics } from '../components/Metrics'
 
-const frequent = heroStats(matches)
-const successful = bySuccess(frequent)
-
 function Profile({ navigate }: { navigate: Navigate }) {
-  return <section className="profile panel" aria-label="Профиль игрока">
-    <img src={player.avatar} className="avatar" alt="Аватар Kuro" />
+  const { current: player, rows, ratings } = useTracker()
+  const favorite = rows[0]!.hero
+  const mmr = ratings.at(-1)?.value
+  return <section className={'profile panel ' + (favorite.id === 'juggernaut' ? 'jugg' : 'other')} aria-label="Профиль игрока">
+    {favorite.id !== 'juggernaut' && <>
+      <Artwork className="backdrop" asset={'heroes:' + favorite.id} />
+      <Artwork className="render" asset={'render:' + favorite.id} />
+    </>}
+    <Artwork asset={player.id ? 'avatar:' + (player.avatar || '') : player.avatar!} className="avatar" alt={'Аватар ' + player.name} />
     <div className="identity">
       <h2>{player.name}</h2>
       <div className="rank">
-        <img src="/profile/rank_icon_6.png" alt="" />
-        <span>{player.rank}</span>
+        {player.tier && player.tier >= 10 ? <Artwork asset={'rank:' + Math.floor(player.tier / 10)} /> : null}
+        <span>{rankName(player.tier)}</span>
         <i />
         <button title="Ручная запись MMR · Открыть рейтинг" onClick={() => navigate('rating')}>
-          {number(player.mmr)} <span>MMR</span>
+          {mmr == null ? 'Ввести' : number(mmr)} <span>MMR</span>
         </button>
       </div>
     </div>
-    <button className="favorite" title="Открыть любимого героя" onClick={() => navigate('heroes', player.favorite)}>
-      <Star size={14} fill="currentColor" /> {player.favorite} <ChevronRight size={15} />
+    <button className="favorite" title="Открыть любимого героя" onClick={() => navigate('heroes', favorite.name)}>
+      <Star size={14} fill="currentColor" /> {favorite.name} <ChevronRight size={15} />
     </button>
   </section>
 }
 
 function TopHeroes({ navigate }: { navigate: Navigate }) {
+  const { rows: frequent } = useTracker()
+  const successful = bySuccess(frequent)
   const [best, setBest] = useState(false)
   return <section className="panel top-heroes">
     <div className="panel-top"><h2>Мои герои</h2>
@@ -43,9 +51,10 @@ function TopHeroes({ navigate }: { navigate: Navigate }) {
       {best && <small>от 20 матчей</small>}
     </div>
     <div className="top-list">
+      {best && !successful.length && <p className="empty">Пока нет героев с 20 известными результатами.</p>}
       {(best ? successful : frequent).slice(0, 4).map(({ hero, count, rate }) =>
         <button key={hero.id} className="hero-row" onClick={() => navigate('heroes', hero.name)}>
-          <img alt="" src={'/heroes/' + hero.id + '.png'} loading="lazy" />
+          <Artwork asset={'heroes:' + hero.id} />
           <div><strong>{hero.name}</strong><p>{gamesLabel(count)}</p></div>
           <div className={'rate ' + (rate >= 50 ? 'text-win' : 'text-loss')}>
             {percent(rate)}
@@ -57,6 +66,7 @@ function TopHeroes({ navigate }: { navigate: Navigate }) {
 }
 
 export default function Home({ navigate, ...trend }: TrendProps & { navigate: Navigate }) {
+  const { matches } = useTracker()
   return <>
     <Profile navigate={navigate} />
     <Metrics />

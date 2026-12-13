@@ -8,10 +8,12 @@ export interface Hero {
 export interface Match {
   id: number
   hero: Hero
-  won: boolean
+  won: boolean | null
   time: number
   duration: number
-  mode: 'ranked' | 'normal' | 'turbo'
+  mode: string
+  items?: number[]
+  purchases?: string[]
   kills: number
   deaths: number
   assists: number
@@ -23,8 +25,22 @@ export interface HeroStats {
   hero: Hero
   count: number
   victories: number
+  losses: number
   rate: number
   kda: number
   gpm: number
   xpm: number
 }
+
+export interface Account {
+  id: number
+  name: string
+  avatar: string | null
+  tier: number | null
+  synced: number | null
+  days: number
+  interval: number
+  goal: number | null
+  complete: boolean
+}
+export interface Rating { id: number; time: number; value: number }

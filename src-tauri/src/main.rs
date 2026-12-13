@@ -1,10 +1,20 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tauri::Manager;
+mod api;
+mod commands;
+mod db;
+mod sync;
+#[cfg(test)]
+mod tests;
 
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
+            let store =
+                db::Store::new(app.path().app_local_data_dir()?).map_err(std::io::Error::other)?;
+            app.manage(store);
+            app.manage(api::Api::new()?);
             if let Some(window) = app.get_webview_window("main") {
                 if let Some(monitor) = window.current_monitor()? {
                     let size = monitor
@@ -18,6 +28,15 @@ fn main() {
             }
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![
+            commands::accounts,
+            commands::history,
+            commands::update,
+            commands::cancel,
+            commands::image,
+            commands::clear,
+            commands::detail
+        ])
         .run(tauri::generate_context!())
         .expect("Dota Tracker failed to start");
 }

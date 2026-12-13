@@ -7,7 +7,9 @@ import {
   Square, Swords, Trophy, X,
 } from 'lucide-react'
 import { labels } from '../data/ru'
-import { player } from '../data/demo'
+import { useTracker } from '../state/Tracker'
+import { Artwork } from './Artwork'
+import { date, hour } from '../utils/format'
 import type { Page, Navigate } from '../types/tracker'
 import { Modal } from './Modal'
 
@@ -47,8 +49,10 @@ interface Props {
   children: ReactNode
 }
 export function Chrome({ page, navigate, compact, setCompact, children }: Props) {
+  const { current: player, busy, sync, profiles, select, setError } = useTracker()
+  const status = busy ? 'Синхронизация…' : player.synced ? 'Обновлено ' + date(player.synced * 1000) + ', ' + hour(player.synced * 1000) : 'Нет синхронизации'
   const [account, setAccount] = useState(false)
-  const [popup, setPopup] = useState<'sync' | 'about'>()
+  const [popup, setPopup] = useState<'about'>()
   const toggle = compact ? 'Развернуть меню' : 'Свернуть меню'
   useEffect(() => {
     if (!account) return
@@ -80,7 +84,7 @@ export function Chrome({ page, navigate, compact, setCompact, children }: Props)
         })}
       </nav>
       <button className="about" onClick={() => setPopup('about')} aria-label="О приложении" title="О приложении">
-        <CircleHelp size={17} /><span>О приложении</span><small>v0.1.0</small>
+        <CircleHelp size={17} /><span>О приложении</span><small>v0.2.0</small>
       </button>
     </aside>
     <header onMouseDown={drag}>
@@ -88,29 +92,30 @@ export function Chrome({ page, navigate, compact, setCompact, children }: Props)
         {compact ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
       </button>
       <h1>{labels[page]}</h1>
-      <button className="demo-tag" onClick={() => setPopup('about')}><FlaskConical size={14} />Демоданные</button>
+      {!player.id && <button className="demo-tag" onClick={() => setPopup('about')}><FlaskConical size={14} />Демоданные</button>}
       <div className="spacer" />
-      <div className="sync-state" title="Синхронизация отключена"><CloudOff size={16} /><span>Синхронизация отключена</span></div>
-      <button className="refresh" title="Обновить статистику" aria-label="Обновить" onClick={() => setPopup('sync')}>
-        <RefreshCw size={16} /><span>Обновить</span>
+      <div className="sync-state" title={status}>{player.synced ? <i className="online-dot" /> : <CloudOff size={16} />}<span>{status}</span></div>
+      <button className="refresh" disabled={busy} aria-label={player.id ? 'Обновить' : 'Добавить аккаунт'} title={player.id ? 'Обновить статистику' : 'Добавить аккаунт'} onClick={() => player.id ? void sync() : navigate('settings')}>
+        {player.id ? <RefreshCw size={16} /> : <span className="plus-icon">+</span>}<span>{player.id ? 'Обновить' : 'Добавить аккаунт'}</span>
       </button>
       <div className="account">
         <button className="user" onClick={() => setAccount(!account)} aria-expanded={account} aria-label="Меню профиля">
-          <img src={player.avatar} alt="" /><span>{player.name}</span><ChevronDown size={15} />
+          <Artwork asset={player.id ? "avatar:" + (player.avatar || "") : player.avatar!} /><span>{player.name}</span><ChevronDown size={15} />
         </button>
         {account && <div className="popover panel">
-          <strong>{player.name}</strong><p>Демонстрационный профиль</p>
+          <strong>{player.name}</strong><p>{player.id ? 'ID ' + player.id : 'Демонстрационный профиль'}</p>
+          {[...profiles, {id: 0, name:'Демопрофиль'}].filter(p => p.id !== player.id).map(p =>
+            <button key={p.id} disabled={busy} className="account-row" onClick={() => { setAccount(false); setError(''); void select(p.id); navigate('home') }}>{p.name} {p.id || ''}</button>)}
           <button className="link" onClick={() => { setAccount(false); navigate('settings') }}>Настройки профиля</button>
         </div>}
       </div>
       <WindowControls />
     </header>
     {children}
-    {popup && <Modal title={popup === 'sync' ? 'Обновление статистики' : 'Dota Tracker'} close={() => setPopup(undefined)}>
-      <p className="mb-3 text-main">Открыт демонстрационный профиль {player.name}.</p>
-      {popup === 'sync' ?
-        <p>Синхронизация отключена. В этой версии доступны только примеры матчей. Запросы в OpenDota не отправляются.</p> :
-        <p>Это неофициальное приложение для просмотра статистики Dota 2. Все матчи, показатели и записи MMR вымышлены. Приложение не связано с Valve.</p>}
+    {popup && <Modal title="Dota Tracker" close={() => setPopup(undefined)}>
+      <p className="mb-3 text-main">Dota Tracker · 0.2.0</p>
+      <p>Независимое приложение для статистики Dota 2. Данные профилей поступают из OpenDota. Рейтинг MMR вводится вручную. Приложение не связано с Valve.</p>
+      {!player.id && <p className="mt-4">Сейчас открыт пример. Все показатели и матчи вымышлены.</p>}
       <div className="flex justify-end mt-6"><button className="primary" onClick={() => setPopup(undefined)}>Понятно</button></div>
     </Modal>}
   </div>

@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { Search, ArrowRight, ArrowLeft } from 'lucide-react'
-import { matches } from '../data/demo'
-import { heroStats, bySuccess } from '../utils/stats'
+import { useTracker } from '../state/Tracker'
+import { Artwork } from '../components/Artwork'
+import { bySuccess } from '../utils/stats'
 import { gamesLabel, percent, kda, number } from '../utils/format'
 import type { Navigate } from '../types/tracker'
 
-const rows = heroStats(matches)
+
 export default function Heroes({ navigate, selected }: { navigate: Navigate; selected?: string }) {
+  const { rows } = useTracker()
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState('games')
   const chosen = rows.find(row => row.hero.name === selected)
   if (chosen) return <section className="panel padded">
     <button className="link mb-6" onClick={() => navigate('heroes')}><ArrowLeft />Все герои</button>
     <div className="hero-detail">
-      <img src={'/heroes/' + chosen.hero.id + '.png'} alt="" />
+      <Artwork asset={'heroes:' + chosen.hero.id} />
       <div className="grow">
         <h2>{chosen.hero.name}</h2>
         <dl className="details-grid my-5">
@@ -39,7 +41,7 @@ export default function Heroes({ navigate, selected }: { navigate: Navigate; sel
     <div className="gallery">
       {results.map(({ hero, count, rate, kda: avg }) =>
         <button className="panel tile" key={hero.id} onClick={() => navigate('heroes', hero.name)}>
-          <img src={'/heroes/' + hero.id + '.png'} alt="" loading="lazy" />
+          <Artwork asset={'heroes:' + hero.id} />
           <div className="p-4">
             <div className="flex items-center justify-between gap-2 mb-2"><strong>{hero.name}</strong>
               <b className={rate >= 50 ? 'text-win' : 'text-loss'}>{percent(rate)}</b></div>

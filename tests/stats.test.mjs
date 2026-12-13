@@ -35,14 +35,14 @@ test('График идёт от старых игр к новым, каждая
 })
 
 test('Случайная победа не выводит героя на первое место', () => {
-  const rows = [{ count: 1, rate: 100 },{ count: 20, rate: 60 },{ count: 100, rate: 61 }]
+  const rows = [{ count: 1, victories: 1, losses: 0, rate: 100 },{ count: 20, victories: 12, losses: 8, rate: 60 },{ count: 100, victories: 61, losses: 39, rate: 61 }]
   assert.deepEqual(bySuccess(rows), [rows[2],rows[1]])
 })
 
-test('KDA при нуле смертей и пустая выборка остаются конечными', () => {
+test('При нуле смертей KDA конечен, пустая выборка не даёт ложные 0%', () => {
   assert.equal(ratio({ kills: 5, deaths: 0, assists: 8 }), 13)
   assert.equal(ratio({ kills: 4, deaths: 4, assists: 6 }), 2.5)
-  assert.ok(Object.values(summarize([])).every(Number.isFinite))
+  assert.ok(Number.isNaN(summarize([]).rate))
   assert.deepEqual(series([],10), [])
   assert.equal(streak([]).count, 0)
 })

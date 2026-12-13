@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { Info } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { matches } from '../data/demo'
+import { useTracker } from '../state/Tracker'
 import type { WindowSize, Match } from '../types/tracker'
 import { date, gamesLabel, hour, lossesLabel, percent, winsLabel } from '../utils/format'
-import { series, victories } from '../utils/stats'
+import { series, victories, losses, rate } from '../utils/stats'
 
 export type TrendProps = {
   period: WindowSize
@@ -15,11 +15,12 @@ const options = [10, 20, 50, 100] as const
 const tip = 'Точка показывает долю побед за 10 игр, включая этот матч. Полоски внизу открывают детали матчей.'
 
 export function Trend({ period, setPeriod, open }: TrendProps) {
-  const points = useMemo(() => series(matches, period), [period])
+  const { matches } = useTracker()
+  const points = useMemo(() => series(matches, period), [period, matches])
   const wins = victories(matches.slice(0, period))
   const labels = points.map((p, i) => ({ ...p, x: i, label: date(p.game.time) }))
-  const tickCount = period === 10 ? 5 : 6
-  const ticks = Array.from({ length: tickCount }, (_, i) => Math.round(i * (period - 1) / (tickCount - 1)))
+  const tickCount = Math.min(points.length, period === 10 ? 5 : 6)
+  const ticks = Array.from({ length: tickCount }, (_, i) => Math.round(i * (points.length - 1) / Math.max(1,tickCount - 1)))
   return <section className="panel trend">
     <div className="panel-top">
       <h2>Результаты матчей</h2>
@@ -29,8 +30,8 @@ export function Trend({ period, setPeriod, open }: TrendProps) {
       </div>
     </div>
     <div className="trend-info">
-      <strong>{percent(wins * 100 / period)}</strong>
-      <span className="text-win">{winsLabel(wins)}</span><span className="text-loss">{lossesLabel(period - wins)}</span>
+      <strong>{percent(rate(matches.slice(0, period)))}</strong>
+      <span className="text-win">{winsLabel(wins)}</span><span className="text-loss">{lossesLabel(losses(matches.slice(0,period)))}</span>
       <span className="key" title={tip} tabIndex={0} aria-label={tip}><i />Винрейт за 10 игр <Info size={14} /></span>
     </div>
     <div className="chart">
@@ -42,8 +43,8 @@ export function Trend({ period, setPeriod, open }: TrendProps) {
               <stop offset="100%" stopColor="#3eb2ff" stopOpacity={0.015} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="#344456" strokeDasharray="4 4" />
-          <XAxis type="number" dataKey="x" domain={[0, period - 1]} ticks={ticks} interval={0}
+          <CartesianGrid vertical={false} stroke="#39393d" strokeDasharray="4 4" />
+          <XAxis type="number" dataKey="x" domain={[0, Math.max(1,points.length - 1)]} ticks={ticks} interval={0}
             axisLine={false} tickLine={false} tick={{ fill: '#a2b6ce', fontSize: 13 }} tickMargin={10} height={28}
             tickFormatter={i => labels[Number(i)]?.label ?? ''} />
           <YAxis axisLine={false} tickLine={false} tick={{ fill: '#a2b6ce', fontSize: 13 }} width={57} tickMargin={7} ticks={[0,25,50,75,100]}
@@ -54,8 +55,8 @@ export function Trend({ period, setPeriod, open }: TrendProps) {
               if (!active || !p) return null
               return <div className="chart-tip">
                 <strong>{p.label}, {hour(p.game.time)} · {p.game.hero.name}</strong>
-                <p className={p.game.won ? 'text-win' : 'text-loss'}>{p.game.won ? 'Победа' : 'Поражение'}</p>
-                <p>Винрейт за 10 игр · {percent(p.value)}</p>
+                <p className={p.game.won ? 'text-win' : 'text-loss'}>{p.game.won === null ? 'Нет исхода' : p.game.won ? 'Победа' : 'Поражение'}</p>
+                <p>Винрейт за {gamesLabel(p.window)} · {percent(p.value)}</p>
               </div>
             }} />
           <Area type="monotone" dataKey="value" stroke="#5abafa" strokeWidth={2.6} fill="url(#fill-rate)"
@@ -66,9 +67,9 @@ export function Trend({ period, setPeriod, open }: TrendProps) {
     </div>
     <div className="outcomes" role="group" aria-label="Исходы от старых к новым">
       {points.map(({ game }) => {
-        const label = [date(game.time), hour(game.time), game.hero.name, game.won ? 'Победа' : 'Поражение'].join(' · ')
+        const label = [date(game.time), hour(game.time), game.hero.name, game.won === null ? 'Нет исхода' : game.won ? 'Победа' : 'Поражение'].join(' · ')
         return <button key={game.id} aria-label={label} title={label} onClick={() => open(game)}
-          className={game.won ? 'win' : 'loss'} />
+          className={game.won === null ? 'unknown' : game.won ? 'win' : 'loss'} />
       })}
     </div>
   </section>

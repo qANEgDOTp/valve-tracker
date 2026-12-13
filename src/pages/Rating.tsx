@@ -1,8 +1,11 @@
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { player, ratings } from '../data/demo'
+import { useTracker } from '../state/Tracker'
 import { date, number } from '../utils/format'
 
 export default function Rating() {
+  const { ratings } = useTracker()
+  if (!ratings.length) return <p>Нет записей MMR</p>
+  const player = { mmr: ratings.at(-1)!.value }
   const values = ratings.map(p => p.value)
   return <>
     <section className="panel padded">
