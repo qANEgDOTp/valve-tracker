@@ -1,0 +1,75 @@
+import { useMemo } from 'react'
+import { Info } from 'lucide-react'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { matches } from '../data/demo'
+import type { WindowSize, Match } from '../types/tracker'
+import { date, gamesLabel, hour, lossesLabel, percent, winsLabel } from '../utils/format'
+import { series, victories } from '../utils/stats'
+
+export type TrendProps = {
+  period: WindowSize
+  setPeriod: (count: WindowSize) => void
+  open: (m: Match) => void
+}
+const options = [10, 20, 50, 100] as const
+const tip = 'Точка показывает долю побед за 10 игр, включая этот матч. Полоски внизу открывают детали матчей.'
+
+export function Trend({ period, setPeriod, open }: TrendProps) {
+  const points = useMemo(() => series(matches, period), [period])
+  const wins = victories(matches.slice(0, period))
+  const labels = points.map((p, i) => ({ ...p, x: i, label: date(p.game.time) }))
+  const tickCount = period === 10 ? 5 : 6
+  const ticks = Array.from({ length: tickCount }, (_, i) => Math.round(i * (period - 1) / (tickCount - 1)))
+  return <section className="panel trend">
+    <div className="panel-top">
+      <h2>Результаты матчей</h2>
+      <div role="group" aria-label="Последние матчи" className="segmented">
+        {options.map(count => <button key={count} onClick={() => setPeriod(count)}
+          aria-label={gamesLabel(count)} aria-pressed={period === count}>{count}</button>)}
+      </div>
+    </div>
+    <div className="trend-info">
+      <strong>{percent(wins * 100 / period)}</strong>
+      <span className="text-win">{winsLabel(wins)}</span><span className="text-loss">{lossesLabel(period - wins)}</span>
+      <span className="key" title={tip} tabIndex={0} aria-label={tip}><i />Винрейт за 10 игр <Info size={14} /></span>
+    </div>
+    <div className="chart">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 500, height: 160 }}>
+        <AreaChart data={labels} margin={{ top: 10, bottom: 0, left: 1, right: 27 }}>
+          <defs>
+            <linearGradient id="fill-rate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#3eb2ff" stopOpacity={0.36} />
+              <stop offset="100%" stopColor="#3eb2ff" stopOpacity={0.015} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} stroke="#344456" strokeDasharray="4 4" />
+          <XAxis type="number" dataKey="x" domain={[0, period - 1]} ticks={ticks} interval={0}
+            axisLine={false} tickLine={false} tick={{ fill: '#a2b6ce', fontSize: 13 }} tickMargin={10} height={28}
+            tickFormatter={i => labels[Number(i)]?.label ?? ''} />
+          <YAxis axisLine={false} tickLine={false} tick={{ fill: '#a2b6ce', fontSize: 13 }} width={57} tickMargin={7} ticks={[0,25,50,75,100]}
+            domain={[0,100]} tickFormatter={n => n + '%'} />
+          <Tooltip isAnimationActive={false} cursor={{ stroke: '#5685a5', strokeDasharray: '4 4' }}
+            content={({ active, payload }) => {
+              const p = payload?.[0]?.payload as typeof labels[number] | undefined
+              if (!active || !p) return null
+              return <div className="chart-tip">
+                <strong>{p.label}, {hour(p.game.time)} · {p.game.hero.name}</strong>
+                <p className={p.game.won ? 'text-win' : 'text-loss'}>{p.game.won ? 'Победа' : 'Поражение'}</p>
+                <p>Винрейт за 10 игр · {percent(p.value)}</p>
+              </div>
+            }} />
+          <Area type="monotone" dataKey="value" stroke="#5abafa" strokeWidth={2.6} fill="url(#fill-rate)"
+            dot={period <= 20 ? { fill: '#86d2ff', stroke: '#243d56', strokeWidth: 1.3, r: 3.3 } : false}
+            activeDot={{ r: 5 }} isAnimationActive={false} />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+    <div className="outcomes" role="group" aria-label="Исходы от старых к новым">
+      {points.map(({ game }) => {
+        const label = [date(game.time), hour(game.time), game.hero.name, game.won ? 'Победа' : 'Поражение'].join(' · ')
+        return <button key={game.id} aria-label={label} title={label} onClick={() => open(game)}
+          className={game.won ? 'win' : 'loss'} />
+      })}
+    </div>
+  </section>
+}

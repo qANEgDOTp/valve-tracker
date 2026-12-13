@@ -11,5 +11,12 @@ export default defineConfig({
     strictPort: true,
     watch: { ignored: ['**/src-tauri/**'] },
   },
-  build: { target: 'es2022' },
+  build: {
+    target: 'es2022',
+    rollupOptions: { output: {
+      manualChunks: {
+        charts: ['recharts'],
+      },
+    } },
+  },
 })

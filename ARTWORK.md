@@ -1,0 +1,17 @@
+# Изображения в локальной демоверсии
+
+Dota 2, персонажи и игровая графика принадлежат Valve. Dota Tracker — независимый некоммерческий макет. Нет связи с Valve или OpenDota. До публичного распространения следует отдельно проверить права на каждое изображение и условия использования. См. [соглашение Steam, раздел 2.D](https://store.steampowered.com/subscriber_agreement/).
+
+- В `public/heroes` лежат портреты из [общедоступного CDN игры](https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png). Остальные адреса отличаются именем героя перед расширением PNG.
+- Медаль `public/profile/rank_icon_6.png` взята из [публичных материалов интерфейса OpenDota](https://github.com/odota/web/blob/master/public/assets/images/dota2/rank_icons/rank_icon_6.png). Число звёзд указано текстом рядом с ней.
+- Знак `public/mark.svg` нарисован для этого проекта. Иконки интерфейса из Lucide, шрифт Inter из Fontsource. Приложение загружает всё локально.
+- Баннер и аватар созданы встроенным ImageGen для примера профиля. Исходные запросы приведены ниже. Формат для приложения — WebP.
+
+## Баннер · public/profile/juggernaut.webp
+
+Use case: stylized-concept. Asset type: only the full-bleed panoramic illustration for a Dota 2 fan statistics desktop profile banner. Ultrawide landscape 3:1. No text, no lettering, no UI.
+Paint Juggernaut from Dota 2 (Yurnero), in a stunning dynamic close mid-shot, strict focal point around 71% from left and 50% from top. His signature ivory elongated angular mask with bold red tribal stripes, dramatic golden eyes, windswept topknot, red flowing scarf streaming toward right, ornate layered deep red and antique gold samurai shoulder armor and dark fully clothed torso. Head bowed slightly looking down and to the left, in three-quarter view. Keep the center of his mask at 71% x 50%, mask about 40% of total canvas height because top and bottom will be cropped in app. A thin streak of fiery amber light slashes diagonally from low center to upper right behind him, a few drifting glowing orange sparks and maple leaves in air. The backdrop is a misty high mountain landscape of distant silhouetted pagodas, crags and pine trees, atmospheric cold desaturated stormy midnight and steel blue, light breaking through mist just behind warrior for contrast. Entire left 45% is very calm dark navy mist and subtle shadowy landscape receding into darkness, no other people. Color harmony, deep blues against intense red and amber rim lighting on warrior. Crisp expressive digital brushwork, AAA fantasy MOBA loading screen key art, highly polished painterly illustration, strong silhouette and depth, cinematic lighting. No border, logos, typography, numbers or watermarks.
+
+## Аватар · public/profile/kuro.webp
+
+Use case: stylized-concept. Square Steam player avatar illustration, tight head portrait of a solitary handsome dark midnight-black cat with vivid amber golden eyes, turned in three quarter view toward the left and staring into camera, wearing a deep vermilion red flowing scarf high around neck, warm sunset burnt-orange flat circle across most of the misty muted blue grey sky behind its ears with faint graphic branches on the edge. Japanese woodblock inspired fantasy concept art, large bold contrasting shapes, exquisite ink brushwork, tufts of midnight fur rim-lit in warm sunlight. Simple iconic readable image even at 50 pixels, full bleed painted square, face taking up about 70% of image. No letters, text, logos, weapons, humans or borders.
