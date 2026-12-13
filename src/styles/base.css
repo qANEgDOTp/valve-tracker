@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter Variable', 'Segoe UI', sans-serif;
+  --color-accent: #66c0f4;
+}
+
+body { color: #e5e9f0; }
