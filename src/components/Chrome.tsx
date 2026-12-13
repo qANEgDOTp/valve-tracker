@@ -1,3 +1,4 @@
+import { MatchGroups } from './MatchGroups'
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
@@ -17,7 +18,7 @@ const links = { home: LayoutGrid, matches: History, heroes: Swords, analytics: C
 const desktop = isTauri() ? getCurrentWindow() : null
 
 function drag(event: MouseEvent) {
-  if (!desktop || event.button !== 0 || (event.target as Element).closest('button')) return
+  if (!desktop || event.button !== 0 || (event.target as Element).closest('button, select')) return
   if (event.detail === 2) void desktop.toggleMaximize()
   else void desktop.startDragging()
 }
@@ -84,7 +85,7 @@ export function Chrome({ page, navigate, compact, setCompact, children }: Props)
         })}
       </nav>
       <button className="about" onClick={() => setPopup('about')} aria-label="О приложении" title="О приложении">
-        <CircleHelp size={17} /><span>О приложении</span><small>v0.2.0</small>
+        <CircleHelp size={17} /><span>О приложении</span><small>v0.3.0</small>
       </button>
     </aside>
     <header onMouseDown={drag}>
@@ -92,13 +93,14 @@ export function Chrome({ page, navigate, compact, setCompact, children }: Props)
         {compact ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
       </button>
       <h1>{labels[page]}</h1>
-      {!player.id && <button className="demo-tag" onClick={() => setPopup('about')}><FlaskConical size={14} />Демоданные</button>}
+      {!player.id && <button className="demo-tag" aria-label="Демоданные" title="Демоданные" onClick={() => setPopup('about')}><FlaskConical size={14} /><span>Демоданные</span></button>}
+      {page !== 'rating' && page !== 'settings' && <MatchGroups />}
       <div className="spacer" />
       <div className="sync-state" title={status}>{player.synced ? <i className="online-dot" /> : <CloudOff size={16} />}<span>{status}</span></div>
       <button className="refresh" disabled={busy} aria-label={player.id ? 'Обновить' : 'Добавить аккаунт'} title={player.id ? 'Обновить статистику' : 'Добавить аккаунт'} onClick={() => player.id ? void sync() : navigate('settings')}>
         {player.id ? <RefreshCw size={16} /> : <span className="plus-icon">+</span>}<span>{player.id ? 'Обновить' : 'Добавить аккаунт'}</span>
       </button>
-      <div className="account">
+      <div className="account" title={status}>
         <button className="user" onClick={() => setAccount(!account)} aria-expanded={account} aria-label="Меню профиля">
           <Artwork asset={player.id ? "avatar:" + (player.avatar || "") : player.avatar!} /><span>{player.name}</span><ChevronDown size={15} />
         </button>
@@ -113,7 +115,8 @@ export function Chrome({ page, navigate, compact, setCompact, children }: Props)
     </header>
     {children}
     {popup && <Modal title="Dota Tracker" close={() => setPopup(undefined)}>
-      <p className="mb-3 text-main">Dota Tracker · 0.2.0</p>
+      <p className="mb-3 text-main">Dota Tracker · 0.3.0</p>
+      <p className="mb-3">В «Рейтинг» входят только рейтинговые матчи. Обычный All Pick вынесен отдельно. В «Остальных играх» доступны события, турбо и прочие режимы. «OpenDota» объединяет подходящие матчи из разных групп по правилам сайта.</p>
       <p>Независимое приложение для статистики Dota 2. Данные профилей поступают из OpenDota. Рейтинг MMR вводится вручную. Приложение не связано с Valve.</p>
       {!player.id && <p className="mt-4">Сейчас открыт пример. Все показатели и матчи вымышлены.</p>}
       <div className="flex justify-end mt-6"><button className="primary" onClick={() => setPopup(undefined)}>Понятно</button></div>

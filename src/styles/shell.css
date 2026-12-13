@@ -141,3 +141,102 @@ main { min-width: 0; overflow-y: auto; overflow-x: hidden; }
   .brand, .nav-link, .about { justify-content: center; padding: 0; }
   nav, .compact nav { padding-inline: 6px; }
 }
+
+header { container: toolbar / inline-size; }
+header .sync-state { min-width: 0; }
+header .sync-state span { overflow: hidden; text-overflow: ellipsis; }
+header .sync-state i { flex: none; }
+.match-groups {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  background: #09090b;
+  border: 1px solid #303035;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.match-groups button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: clamp(13px, .83vw, 15px);
+  font-weight: 550;
+  color: #b4b4bb;
+}
+.match-groups small { color: #92929b; font-size: .9em; font-weight: 480; }
+.match-groups button:hover { color: white; background: #202024; }
+.match-groups button[aria-pressed=true] {
+  color: #92d5ff;
+  background: #17354b;
+  box-shadow: inset 0 0 0 1px #2a536f;
+}
+.match-groups button[aria-pressed=true] small { color: #bee5ff; }
+.setting.export { flex-wrap: wrap; }
+.export .match-groups { margin-left: auto; }
+.match-groups button:last-child {
+  margin-left: 6px;
+  position: relative;
+}
+.match-groups button:last-child::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  width: 1px;
+  height: 18px;
+  background: #3a3a42;
+}
+.notice.site-note { font-size: .94em; color: #c2d6e2; background: #131c23; }
+@container toolbar (max-width: 1500px) {
+  header .sync-state span { display: none; }
+  header .match-groups button { gap: 6px; padding-inline: 9px; font-size: 13px; }
+  .demo-tag { padding: 6px; }
+  .demo-tag span { display: none; }
+  .demo-tag::after { content: "Демо"; }
+}
+@container toolbar (max-width: 1340px) {
+  header .user span { display: none; }
+  header .match-groups svg { display: none; }
+  header .account { padding-left: 8px; }
+}
+@container toolbar (max-width: 1150px) {
+  header .refresh span:not(.plus-icon), header .sync-state { display: none; }
+  header .refresh { width: 36px; padding: 0; }
+}
+@container toolbar (min-width: 1151px) and (max-width: 1300px) {
+  header .sync-state { display: none; }
+  header .refresh { padding-inline: 10px; }
+}
+@container toolbar (max-width: 1120px) {
+  header .match-groups small { display: none; }
+}
+@media (max-width: 1279px) {
+  .shell:has(header .match-groups) { grid-template-rows: calc(var(--header) + 48px) minmax(0, 1fr); }
+  header:has(.match-groups) { position: relative; padding-bottom: 48px; }
+  header .match-groups { position: absolute; left: var(--gutter); bottom: 10px; }
+  header .match-groups small, header .match-groups svg { display: inline; }
+  header .match-groups button { font-size: 13px; gap: 6px; padding-inline: 10px; }
+  header .refresh span:not(.plus-icon) { display: inline; }
+  header .refresh { width: auto; padding-inline: 12px; }
+  header .sync-state { display: flex; }
+}
+@media (max-width: 1050px) {
+  header .refresh span:not(.plus-icon) { display: none; }
+  header .refresh { width: 36px; padding: 0; }
+}
+@media (max-width: 920px) {
+  header .match-groups button { font-size: 12px; gap: 5px; padding-inline: 7px; }
+  header .match-groups svg { display: none; }
+}
+@container content (max-width: 1100px) {
+  .export .match-groups { order: 1; margin: 0; }
+  .export .link { margin-left: auto; }
+}
+@container content (max-width: 755px) {
+  .export .match-groups button { padding-inline: 7px; font-size: 12px; gap: 5px; }
+  .export .match-groups svg { display: none; }
+}

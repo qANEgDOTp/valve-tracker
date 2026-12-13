@@ -1,10 +1,12 @@
+import { MatchGroups } from './MatchGroups'
+import { gamesLabel } from '../utils/format'
 import { useState } from 'react'
 import { useTracker } from '../state/Tracker'
 import { request } from '../services/native'
 import { Modal } from './Modal'
 
 export function Preferences() {
-  const { current, select, busy, matches } = useTracker()
+  const { current, select, busy, matches, group } = useTracker()
   const [days, setDays] = useState(current.days)
   const [interval, changeInterval] = useState(current.interval)
   const [warning, warn] = useState(false)
@@ -19,7 +21,7 @@ export function Preferences() {
   }
   async function download() {
     try {
-      const path = await request<string>('export_csv', {id:current.id})
+      const path = await request<string>('export_csv', {id:current.id, group})
       setMessage('Файл сохранён в ' + path)
     } catch (e) { setMessage(String(e)) }
   }
@@ -40,9 +42,10 @@ export function Preferences() {
     </div>
     {changed && <button className="primary my-3" disabled={busy} onClick={() =>
       days && (!current.days || days < current.days) ? warn(true) : void save()}>Сохранить</button>}
-    <div className="setting">
-      <div><strong>Экспорт статистики</strong><p>CSV с данными матчей в папке «Загрузки»</p></div>
-      <button className="link ml-auto" disabled={busy || !matches.length} onClick={download}>Сохранить CSV</button>
+    <div className="setting export">
+      <div><strong>Экспорт статистики</strong><p>В папку «Загрузки» · {gamesLabel(matches.length)}</p></div>
+      <MatchGroups />
+      <button className="link" disabled={busy || !matches.length} onClick={download}>Сохранить CSV</button>
     </div>
     {message && <p className="text-muted break-all" role="status">{message}</p>}
     {warning && <Modal title="Сократить историю?" close={() => warn(false)}>

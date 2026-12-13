@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { MatchList } from '../components/Matches'
 import { useTracker } from '../state/Tracker'
@@ -9,7 +9,7 @@ import type { Match } from '../types/tracker'
 
 const size = 12
 export default function History({ hero, open }: { hero?: string; open: (match: Match) => void }) {
-  const { matches, current } = useTracker()
+  const { matches, referenceTime, group } = useTracker()
   const [query, setQuery] = useState(hero ?? '')
   const [outcome, setOutcome] = useState('')
   const [mode, setMode] = useState('')
@@ -17,7 +17,8 @@ export default function History({ hero, open }: { hero?: string; open: (match: M
   const [days, setDays] = useState(0)
   const [sort, setSort] = useState('recent')
   const available = useMemo(() => [...new Set(matches.map(m => m.mode))], [matches])
-  const cutoff = (!current.id ? matches[0]!.time : Date.now()) - days*86400000
+  useEffect(() => { setMode(''); setPage(0) }, [group])
+  const cutoff = referenceTime - days*86400000
   const filtered = matches.filter(game =>
     game.hero.name.toLowerCase().includes(query.trim().toLowerCase()) &&
     (!outcome || game.won === (outcome === 'win')) && (!mode || game.mode === mode) && (!days || game.time >= cutoff))
@@ -42,10 +43,10 @@ export default function History({ hero, open }: { hero?: string; open: (match: M
       <select aria-label="Результат" value={outcome} onChange={e => setOutcome(e.target.value)}>
         <option value="">Все результаты</option><option value="win">Победы</option><option value="loss">Поражения</option>
       </select>
-      <select aria-label="Режим" value={mode} onChange={e => setMode(e.target.value)}>
+      {available.length > 1 && <select aria-label="Режим" value={mode} onChange={e => setMode(e.target.value)}>
         <option value="">Все режимы</option>
         {available.map(key => <option value={key} key={key}>{modeLabel(key)}</option>)}
-      </select>
+      </select>}
       <select aria-label="Период" value={days} onChange={e=>setDays(Number(e.target.value))}>
         <option value="0">Всё время</option>{[7,30,90,365].map(d=><option key={d} value={d}>{d} дней</option>)}
       </select>

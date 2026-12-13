@@ -40,9 +40,11 @@ function createMatches(): Match[] {
     const won = i < outcomes.length ? outcomes[i] === '1' : pick(100) < chances[index]!
     if (i) time -= (i % 2 === 1 ? 63 + pick(48) : 1220 + pick(430)) * 60000
     const modeRoll = pick(10)
-    const mode = i === 2 || modeRoll === 9 ? 'normal' : modeRoll === 8 ? 'turbo' : 'ranked'
+    const mode = i % 43 === 5 ? '19' : i === 2 || modeRoll === 9 ? 'allpick' : modeRoll === 8 ? 'turbo' : 'ranked'
     return {
       id: 1248 - i, time, hero: heroes[index]!, won, mode,
+      group: mode === 'ranked' || mode === 'allpick' ? mode : 'other',
+      significant: mode === 'ranked' || mode === 'allpick',
       duration: mode === 'turbo' ? 930 + pick(820) : 1520 + pick(1580),
       kills: won ? 6 + pick(14) : 2 + pick(10),
       deaths: won ? 2 + pick(6) : 4 + pick(9),

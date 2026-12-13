@@ -3,7 +3,7 @@ use crate::{
     db::{now, sql, Result, Store},
 };
 use rusqlite::params;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{Manager, State};
 
@@ -114,7 +114,68 @@ pub async fn settings(
         .map_err(|_| "Дождитесь завершения синхронизации")?;
     db.preferences(id, days, interval)
 }
-pub fn csv(db: &Store, id: u32) -> Result<String> {
+#[derive(Deserialize, Copy, Clone, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum MatchGroup {
+    Ranked,
+    Allpick,
+    Other,
+    Opendota,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct GroupRules {
+    ranked_lobbies: Vec<u64>,
+    excluded_modes: Vec<u64>,
+    all_pick_modes: Vec<u64>,
+    balanced_lobbies: Vec<u64>,
+    balanced_modes: Vec<u64>,
+    min_duration_exclusive: u64,
+}
+
+impl GroupRules {
+    fn classify(&self, m: &Value) -> MatchGroup {
+        if m["lobby_type"].as_u64() == Some(0)
+            && m["game_mode"]
+                .as_u64()
+                .is_some_and(|v| self.all_pick_modes.contains(&v))
+        {
+            return MatchGroup::Allpick;
+        }
+        if m["lobby_type"]
+            .as_u64()
+            .is_some_and(|v| self.ranked_lobbies.contains(&v))
+            && !m["game_mode"]
+                .as_u64()
+                .is_some_and(|v| self.excluded_modes.contains(&v))
+        {
+            MatchGroup::Ranked
+        } else {
+            MatchGroup::Other
+        }
+    }
+
+    fn includes(&self, m: &Value, group: MatchGroup) -> bool {
+        if group != MatchGroup::Opendota {
+            return self.classify(m) == group;
+        }
+        m["lobby_type"]
+            .as_u64()
+            .is_some_and(|v| self.balanced_lobbies.contains(&v))
+            && m["game_mode"]
+                .as_u64()
+                .is_some_and(|v| self.balanced_modes.contains(&v))
+            && m["radiant_win"].is_boolean()
+            && m["duration"]
+                .as_u64()
+                .is_some_and(|v| v > self.min_duration_exclusive)
+    }
+}
+
+pub fn csv(db: &Store, id: u32, group: MatchGroup) -> Result<String> {
+    let rules: GroupRules = serde_json::from_str(include_str!("../../src/data/match-groups.json"))
+        .map_err(|_| "Не удалось загрузить правила для режимов игры")?;
     let catalog: Value = serde_json::from_str(include_str!("../../src/data/catalog.json"))
         .map_err(|_| "Справочник недоступен")?;
     let data: Vec<Value> =
@@ -122,7 +183,9 @@ pub fn csv(db: &Store, id: u32) -> Result<String> {
     let mut csv=String::from("\u{feff}Матч;Дата UTC;Герой;Результат;Убийства;Смерти;Помощь;KDA;GPM;XPM;Крипы;Длительность (сек);ID режима;ID лобби;ID предметов\r\n");
     let c = db.open()?;
     let mut stamp = c.prepare("SELECT datetime(?1,'unixepoch')").map_err(sql)?;
-    for m in data {
+    let mut written = false;
+    for m in data.into_iter().filter(|m| rules.includes(m, group)) {
+        written = true;
         let n = |k: &str| m[k].as_u64();
         let s = |k: &str| n(k).map(|v| v.to_string()).unwrap_or_default();
         let time = stamp
@@ -175,20 +238,34 @@ pub fn csv(db: &Store, id: u32) -> Result<String> {
         );
         csv.push_str("\r\n");
     }
+    if !written {
+        return Err("В выбранной группе пока нет матчей".into());
+    }
     Ok(csv)
 }
 #[tauri::command]
-pub async fn export_csv(app: tauri::AppHandle, db: State<'_, Store>, id: u32) -> Result<String> {
+pub async fn export_csv(
+    app: tauri::AppHandle,
+    db: State<'_, Store>,
+    id: u32,
+    group: MatchGroup,
+) -> Result<String> {
     use std::io::Write;
     if db.state(id)?.3 == 0 {
         return Err("В истории нет матчей".into());
     }
-    let output = csv(&db, id)?;
+    let output = csv(&db, id, group)?;
+    let label = match group {
+        MatchGroup::Ranked => "ranked",
+        MatchGroup::Other => "other",
+        MatchGroup::Allpick => "allpick",
+        MatchGroup::Opendota => "opendota",
+    };
     let file = app
         .path()
         .download_dir()
         .map_err(|_| "Не найдена папка загрузок")?
-        .join(format!("DotaTracker-{id}-{}.csv", now()));
+        .join(format!("DotaTracker-{id}-{label}-{}.csv", now()));
     std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)

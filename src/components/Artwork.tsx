@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { request } from '../services/native'
+import catalog from '../data/catalog.json' with { type: 'json' }
 
-const local = new Set(['juggernaut','antimage','axe','nevermore','phantom_assassin','invoker','pudge','faceless_void','lina','crystal_maiden','void_spirit','drow_ranger'])
+const local = new Set(Object.values(catalog.heroes).map(entry => entry[0]))
 const cache = new Map<string, string>()
 const pending = new Map<string, Promise<string>>()
 const queue: Array<() => void> = []

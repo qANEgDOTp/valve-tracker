@@ -2,7 +2,7 @@
 
 Dota 2, персонажи и игровая графика принадлежат Valve. Dota Tracker — независимый трекер для личного использования. Нет связи с Valve или OpenDota. До публичного распространения следует отдельно проверить права на каждое изображение и условия использования. См. [соглашение Steam, раздел 2.D](https://store.steampowered.com/subscriber_agreement/).
 
-- В `public/heroes` лежат портреты из [общедоступного CDN игры](https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png). Остальные адреса отличаются именем героя перед расширением PNG.
+- В `public/heroes` лежат все 128 портретов из текущего справочника. Источник — изображения из [общедоступного CDN игры](https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png). Остальные адреса отличаются именем героя перед расширением PNG.
 - Медаль `public/profile/rank_icon_6.png` взята из [публичных материалов интерфейса OpenDota](https://github.com/odota/web/blob/master/public/assets/images/dota2/rank_icons/rank_icon_6.png). Число звёзд указано текстом рядом с ней.
 - Знак `public/mark.svg` нарисован для этого проекта. Иконки интерфейса из Lucide, шрифт Inter из Fontsource. Знак, иконки и шрифт входят в комплект. Тексты лицензий и ссылки на пакеты находятся в [THIRD-PARTY-NOTICES.txt](src-tauri/THIRD-PARTY-NOTICES.txt).
 - Баннер и аватар созданы встроенным ImageGen для примера профиля. Исходные запросы приведены ниже. Формат для приложения — WebP.
@@ -11,7 +11,7 @@ Dota 2, персонажи и игровая графика принадлежа
 
 Для сопоставления ID с названиями и кодами изображений подготовлен локальный каталог `src/data/catalog.json` на основе [heroes.json](https://raw.githubusercontent.com/odota/dotaconstants/master/build/heroes.json) и [items.json](https://raw.githubusercontent.com/odota/dotaconstants/master/build/items.json) из [odota/dotaconstants](https://github.com/odota/dotaconstants).
 
-Для других героев и предметов приложение получает изображения с CDN Steam по коду из справочника. Примеры — [портрет](https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/abaddon.png), [рендер героя](https://cdn.cloudflare.steamstatic.com/apps/dota2/videos/dota_react/heroes/renders/abaddon.png), [предмет](https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/blink.png). Аватары запрашиваются с avatars.steamstatic.com по хешу из публичного профиля. Медали берутся из [репозитория OpenDota](https://github.com/odota/web/tree/master/public/assets/images/dota2/rank_icons). Изображения по мере просмотра кешируются в SQLite. Если данных нет, используется значок приложения.
+Портреты используются из локального комплекта. Для крупных изображений героев и предметов приложение обращается к CDN Steam по коду из справочника. Примеры — [портрет](https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/abaddon.png), [рендер героя](https://cdn.steamstatic.com/apps/dota2/videos/dota_react/heroes/renders/abaddon.png), [предмет](https://cdn.steamstatic.com/apps/dota2/images/dota_react/items/blink.png). Аватары запрашиваются с avatars.steamstatic.com по хешу из публичного профиля. Медали берутся из [репозитория OpenDota](https://github.com/odota/web/tree/master/public/assets/images/dota2/rank_icons). Изображения по мере просмотра кешируются в SQLite. Если данных нет, используется значок приложения.
 
 ## Баннер · public/profile/juggernaut.webp
 

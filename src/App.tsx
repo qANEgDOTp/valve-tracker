@@ -19,7 +19,7 @@ const Rating = lazy(() => import('./pages/Rating'))
 const Settings = lazy(() => import('./pages/Settings'))
 
 export default function App() {
-  const { current, progress, cancel, error, setError, ready, matches } = useTracker()
+  const { current, progress, cancel, error, setError, ready, matches, group, historyCount, groups, chooseGroup } = useTracker()
   const [page, setPage] = useState<Page>('home')
   const [period, setPeriod] = useState<WindowSize>(20)
   const [hero, setHero] = useState<string>()
@@ -28,23 +28,38 @@ export default function App() {
   useEffect(() => { localStorage.setItem('tracker.compact', compact ? '1' : '0') }, [compact])
   useEffect(() => { setMatch(undefined); setHero(undefined) }, [current.id])
   const content = useRef<HTMLElement>(null)
+  useEffect(() => {
+    setMatch(undefined)
+    if (page !== 'settings') content.current?.scrollTo(0, 0)
+  }, [group, page])
   const navigate: Navigate = (next, selected) => {
     setPage(next)
     setHero(selected)
     setMatch(undefined)
     content.current?.scrollTo(0, 0)
   }
+  const fallback = groups.ranked.length ? 'ranked' : groups.allpick.length ? 'allpick' : 'other'
   const trend = { period, setPeriod, open: setMatch }
   return (
     <Chrome {...{ page, navigate, compact, setCompact }}>
       <main ref={content} aria-label={labels[page]} tabIndex={-1}>
         <div className="content" key={current.id}>
-          {progress !== null && <div className="notice" role="status"><span>{progress ? 'Сохранено матчей · ' + progress : 'Подключение к OpenDota…'}</span><button className="link" onClick={cancel}>Остановить</button></div>}
+          {progress !== null && <div className="notice" role="status"><span>{progress ? 'Сохранено во всех режимах · ' + progress : 'Подключение к OpenDota…'}</span><button className="link" onClick={cancel}>Остановить</button></div>}
           {error && <div className="notice warning" role="alert">{error}<button aria-label="Скрыть" onClick={() => setError('')}><X size={17} /></button></div>}
-          {ready && current.id > 0 && !current.complete && matches.length > 0 && !error && progress === null &&
+          {ready && current.id > 0 && !current.complete && historyCount > 0 && !error && progress === null &&
             <div className="notice">Сохранена часть истории. Обновите статистику для продолжения загрузки.</div>}
+          {group === 'opendota' && !['settings','rating'].includes(page) &&
+            <div className="notice site-note">По правилам OpenDota · матчи из разных групп дольше 6 минут с известным исходом. Турбо и события исключены.</div>}
           {!ready ? <p>Загрузка локальных данных…</p> :
-           !matches.length && !['settings','rating'].includes(page) ?
+           !matches.length && historyCount > 0 && !['settings','rating'].includes(page) ?
+             <section className="panel padded">
+               <h2>{group === 'ranked' ? 'Рейтинговых матчей пока нет' : 'В этой группе пока нет матчей'}</h2>
+               <p className="text-muted my-3">В сохранённой истории есть игры другой группы.</p>
+               <button className="link" onClick={() => chooseGroup(fallback)}>
+                 {fallback === 'ranked' ? 'Показать рейтинговые матчи' : fallback === 'allpick' ? 'Показать All Pick' : 'Показать остальные игры'}
+               </button>
+             </section> :
+           !historyCount && !['settings','rating'].includes(page) ?
              <section className="panel padded"><h2>Сохранённых матчей нет</h2><p className="text-muted my-3">Обновите историю или проверьте доступность статистики в Dota 2.</p><button className="link" onClick={() => navigate('settings')}>Настройки аккаунта</button></section> :
           <Suspense fallback={<p role="status">Открываем раздел…</p>}>
             {page === 'home' && <Home {...trend} navigate={navigate} />}

@@ -17,10 +17,9 @@ export function Durations({ games }: { games: Match[] }) {
   </section>
 }
 export default function Analytics() {
-  const { matches,current }=useTracker()
+  const { matches,referenceTime:now }=useTracker()
   const [days,setDays]=useState(30)
   const [field,setField]=useState<keyof typeof metrics>('rate')
-  const now=current.id ? Date.now() : matches[0]!.time
   const [games,previous]=periods(matches,days,now)
   const row=summarize(games), before=summarize(previous)
   const delta=row.rate-before.rate

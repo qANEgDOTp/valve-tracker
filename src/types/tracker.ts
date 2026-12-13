@@ -1,6 +1,8 @@
 export type Page = 'home' | 'matches' | 'heroes' | 'analytics' | 'rating' | 'settings'
 export type Navigate = (page: Page, hero?: string) => void
 export type WindowSize = 10 | 20 | 50 | 100
+export type MatchGroup = 'ranked' | 'allpick' | 'other'
+export type MatchView = MatchGroup | 'opendota'
 export interface Hero {
   id: string
   name: string
@@ -12,6 +14,8 @@ export interface Match {
   time: number
   duration: number
   mode: string
+  group: MatchGroup
+  significant: boolean
   items?: number[]
   purchases?: string[]
   kills: number

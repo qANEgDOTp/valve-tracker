@@ -36,7 +36,11 @@ impl Api {
             .redirect(reqwest::redirect::Policy::none())
             .timeout(Duration::from_secs(30))
             .connect_timeout(Duration::from_secs(9))
-            .user_agent("DotaTracker/0.2 (personal desktop stats)")
+            .user_agent(concat!(
+                "DotaTracker/",
+                env!("CARGO_PKG_VERSION"),
+                " (personal desktop stats)"
+            ))
             .build()?;
         Ok(Self {
             client,
@@ -120,7 +124,7 @@ impl Api {
         {
             return Err("Неверный код изображения".into());
         }
-        let cdn = "https://cdn.cloudflare.steamstatic.com/apps/dota2";
+        let cdn = "https://cdn.steamstatic.com/apps/dota2";
         let url=match kind{
      "avatar" if part.len()==40&&part.bytes().all(|c|c.is_ascii_hexdigit())=>format!("https://avatars.steamstatic.com/{part}_full.jpg"),
      "heroes"|"items"=>format!("{cdn}/images/dota_react/{kind}/{part}.png"),

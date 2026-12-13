@@ -1,4 +1,13 @@
-import type { HeroStats, Match } from '../types/tracker.ts'
+import type { HeroStats, Match, MatchView } from '../types/tracker.ts'
+
+export function splitHistory(history: Match[]): Record<MatchView, Match[]> {
+  const groups: Record<MatchView, Match[]> = { ranked: [], allpick: [], other: [], opendota: [] }
+  for (const match of history) {
+    groups[match.group].push(match)
+    if (match.significant) groups.opendota.push(match)
+  }
+  return groups
+}
 
 export const ratio = (m: Match) => (m.kills + m.assists) / Math.max(1, m.deaths)
 export const victories = (games: Match[]) => games.filter(m => m.won).length

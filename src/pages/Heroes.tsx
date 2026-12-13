@@ -22,10 +22,9 @@ function Overview({row, games}:{row:HeroStats; games:Match[]}) {
   </dl>
 }
 function HeroPage({row,navigate,open}:{row:HeroStats;navigate:Navigate;open:Open}) {
-  const {matches,current}=useTracker()
+  const {matches,referenceTime:now}=useTracker()
   const [period,setPeriod]=useState<WindowSize>(20)
   const games=useMemo(()=>matches.filter(m=>m.hero.id===row.hero.id),[matches,row])
-  const now=current.id ? Date.now() : matches[0]!.time
   const logs=games.filter(m=>m.purchases?.length)
   const counts=new Map<string,number>()
   for(const game of logs) for(const key of new Set(game.purchases)) counts.set(key,(counts.get(key) || 0)+1)
@@ -66,13 +65,15 @@ function HeroPage({row,navigate,open}:{row:HeroStats;navigate:Navigate;open:Open
 }
 function Compare({rows}:{rows:HeroStats[]}) {
   const {matches}=useTracker()
-  const [pair,setPair]=useState([rows[0]!,rows[1]!])
+  const [ids,setIds]=useState([rows[0]!.hero.id,rows[1]!.hero.id])
+  const first=rows.find(r=>r.hero.id===ids[0]) ?? rows.find(r=>r.hero.id!==ids[1])!
+  const second=rows.find(r=>r.hero.id===ids[1]) ?? rows.find(r=>r!==first)!
+  const pair=[first,second]
   return <section className="panel padded">
     <h2>Сравнение за всё время</h2>
     <div className="compare">{pair.map((row,i)=><div key={i}>
       <select aria-label={'Герой '+(i+1)} value={row.hero.id} onChange={e=>{
-        const chosen=rows.find(r=>r.hero.id===e.target.value)!
-        setPair(pair.map((p,j)=>i===j?chosen:p))
+        setIds(pair.map((p,j)=>i===j?e.target.value:p.hero.id))
       }}>{rows.map(r=><option key={r.hero.id} value={r.hero.id} disabled={pair[1-i]===r}>{r.hero.name}</option>)}</select>
       <Artwork asset={'heroes:'+row.hero.id} />
       <Overview row={row} games={matches.filter(m=>m.hero.id===row.hero.id)}/>
@@ -94,6 +95,11 @@ export default function Heroes({navigate,selected,open}:{navigate:Navigate;selec
     return result
   },[matches])
   if(chosen) return <HeroPage row={chosen} navigate={navigate} open={open}/>
+  if(selected) return <section className="panel padded">
+    <button className="link mb-5" onClick={()=>navigate('heroes')}><ArrowLeft/>Все герои</button>
+    <h2>{selected}</h2>
+    <p className="text-muted mt-3">В выбранной группе нет матчей на этом герое.</p>
+  </section>
   const ordered=order==='rate' ? bySuccess(rows) : order==='kda' ? [...rows].sort((a,b)=>(b.kda||0)-(a.kda||0)) : rows
   const results=ordered.filter(r=>r.count>=minimum && r.hero.name.toLowerCase().includes(query.toLowerCase().trim()))
   return <>
@@ -113,7 +119,7 @@ export default function Heroes({navigate,selected,open}:{navigate:Navigate;selec
       </div>
       <button className="link ml-auto" disabled={rows.length<2} onClick={()=>setCompare(!compare)}><Scale/>{compare?'Скрыть сравнение':'Сравнить'}</button>
     </div>
-    {compare && rows.length>=2 && <Compare key={matches[0]?.id} rows={rows}/>}
+    {compare && rows.length>=2 && <Compare rows={rows}/>}
     {table ? <div className="panel scroll-table"><table>
       <thead><tr>{['Герой','Матчи','В','П','Винрейт','KDA','GPM','XPM','Посл. игра'].map(n=><th key={n}>{n}</th>)}</tr></thead>
       <tbody>{results.map(r=><tr key={r.hero.id}>

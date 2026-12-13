@@ -143,13 +143,43 @@ fn disk_history_and_csv() {
             .len(),
         20000
     );
-    let export = crate::personal::csv(&reopened, 1).unwrap();
+    let export = crate::personal::csv(&reopened, 1, crate::personal::MatchGroup::Other).unwrap();
     assert_eq!(export.lines().count(), 20001);
     assert!(export.contains("Anti-Mage;Поражение;4;1;3;7,00;"));
     assert!(db.preferences(1, 1, 2).is_err());
     db.preferences(1, 90, 30).unwrap();
     let state = db.state(1).unwrap();
     assert!(state.3 > 7700 && state.3 < 7800 && !state.1);
+}
+#[test]
+fn csv_respects_groups_in_existing_history() {
+    use crate::personal::{csv, MatchGroup::*};
+    let Temp(ref db) = Temp::new();
+    db.profile(1, &json!({"profile":{"account_id":1}})).unwrap();
+    let rows = [
+        json!({"match_id":1, "lobby_type":7, "game_mode":22, "duration":900,"radiant_win":true}),
+        json!({"match_id":2, "lobby_type":12, "game_mode":19}),
+        json!({"match_id":3, "lobby_type":0, "game_mode":22, "duration":900,"radiant_win":true}),
+        json!({"match_id":4, "lobby_type":7, "game_mode":23}),
+        json!({"match_id":5, "lobby_type":6, "game_mode":2}),
+        json!({"match_id":6, "lobby_type":7, "game_mode":19}),
+        json!({"match_id":7, "game_mode":22, "duration":900,"radiant_win":true}),
+    ];
+    db.save_page(1, &rows, 0, Some(7), true).unwrap();
+    let exported_ids = |group| {
+        csv(db, 1, group)
+            .unwrap()
+            .lines()
+            .skip(1)
+            .map(|line| line.split(';').next().unwrap().parse::<u32>().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(exported_ids(Ranked), vec![5, 1]);
+    assert_eq!(exported_ids(Other), vec![7, 6, 4, 2]);
+    assert_eq!(exported_ids(Allpick), vec![3]);
+    assert_eq!(exported_ids(Opendota), vec![3, 1]);
+    assert_eq!(db.state(1).unwrap().3, 7);
+    assert!(csv(db, 2, Ranked).is_err());
 }
 #[test]
 fn offline_cache_and_quota() {

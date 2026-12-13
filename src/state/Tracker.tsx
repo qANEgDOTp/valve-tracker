@@ -1,8 +1,8 @@
 import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as api from '../services/native'
 import * as demo from '../data/demo'
-import { heroStats, summarize } from '../utils/stats'
-import type { Account, Match, Rating } from '../types/tracker'
+import { heroStats, splitHistory, summarize } from '../utils/stats'
+import type { Account, Match, MatchView, Rating } from '../types/tracker'
 import { resetArtwork } from '../components/Artwork'
 
 const sample: Account = {
@@ -13,7 +13,15 @@ const demoRatings: Rating[] = demo.ratings.map((r, i) => ({ ...r, id: i+1 }))
 function useStore() {
   const [profiles, setProfiles] = useState<Account[]>([])
   const [current, setCurrent] = useState(sample)
-  const [matches, setMatches] = useState<Match[]>(demo.matches)
+  const [history, setHistory] = useState<Match[]>(demo.matches)
+  const [group, setGroup] = useState<MatchView>('ranked')
+  const groups = useMemo(() => splitHistory(history), [history])
+  const matches = groups[group]
+  const referenceTime = current.id ? Date.now() : demo.matches[0]!.time
+  function chooseGroup(value: MatchView) {
+    setGroup(value)
+    localStorage.setItem('tracker.group.' + current.id, value)
+  }
   const [ratings, setRatings] = useState<Rating[]>(demoRatings)
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState('')
@@ -34,7 +42,9 @@ function useStore() {
       if (turn !== serial.current) return
       setProfiles(list)
       setCurrent(account)
-      setMatches(games)
+      setHistory(games)
+      const preferred = localStorage.getItem('tracker.group.' + account.id)
+      setGroup(preferred === 'allpick' || preferred === 'other' || preferred === 'opendota' ? preferred : 'ranked')
       setRatings(mmr)
       localStorage.setItem('tracker.account', String(account.id))
     } catch (e) { setError(String(e)) }
@@ -73,7 +83,7 @@ function useStore() {
     } catch (e) { setError(String(e)) }
   }
   const notePurchases = useCallback((account: number, mid: number, purchases: string[]) => {
-    if (account === current.id) setMatches(previous => previous.map(m => m.id === mid ? {...m, purchases} : m))
+    if (account === current.id) setHistory(previous => previous.map(m => m.id === mid ? {...m, purchases} : m))
   }, [current.id])
   async function saveRating(value: number, record: number | null) {
     if (!current.id) {
@@ -96,7 +106,8 @@ function useStore() {
     return () => clearInterval(timer)
   }, [current.id,current.interval,busy])
   return { saveGoal, saveRating, notePurchases, profiles, current, matches, rows, total, ratings, progress, busy, error, ready, setError,
-    sync, clear, select, cancel: () => api.request('cancel').catch(e => setError(String(e))) }
+    sync, clear, select, group, groups, chooseGroup, historyCount: history.length, referenceTime,
+    cancel: () => api.request('cancel').catch(e => setError(String(e))) }
 }
 const Store = createContext<ReturnType<typeof useStore> | null>(null)
 export function Tracker({ children }: {children: ReactNode}) {
