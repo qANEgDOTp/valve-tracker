@@ -86,7 +86,7 @@ export function Chrome({ page, navigate, compact, setCompact, children }: Props)
         })}
       </nav>
       <button className="about" onClick={() => setPopup('about')} aria-label="О приложении" title="О приложении">
-        <CircleHelp size={17} /><span>О приложении</span><small>v0.5.1</small>
+        <CircleHelp size={17} /><span>О приложении</span><small>v0.5.2</small>
       </button>
     </aside>
     <header onMouseDown={drag}>
@@ -116,7 +116,7 @@ export function Chrome({ page, navigate, compact, setCompact, children }: Props)
     </header>
     {children}
     {popup && <Modal title="Dota Tracker" close={() => setPopup(undefined)}>
-      <p className="mb-3 text-main">Dota Tracker · 0.5.1</p>
+      <p className="mb-3 text-main">Dota Tracker · 0.5.2</p>
       <p className="mb-3">В «Рейтинг» входят только рейтинговые матчи. Обычный All Pick вынесен отдельно. В «Остальных играх» доступны события, турбо и прочие режимы. «OpenDota» объединяет подходящие матчи из разных групп по правилам сайта.</p>
       <p>Независимое приложение для статистики Dota 2. Данные профилей поступают из OpenDota. Рейтинг MMR вводится вручную. Приложение не связано с Valve.</p>
       {!player.id && <p className="mt-4">Сейчас открыт пример. Все показатели и матчи вымышлены.</p>}
