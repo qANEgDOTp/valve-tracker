@@ -6,6 +6,7 @@ mod commands;
 mod db;
 mod personal;
 mod sync;
+mod teammates;
 #[cfg(test)]
 mod tests;
 
@@ -37,6 +38,10 @@ fn main() {
             commands::image,
             commands::clear,
             commands::detail,
+            teammates::teammates,
+            teammates::teammate_matches,
+            teammates::teammate_rosters,
+            teammates::open_teammate_profile,
             personal::ratings,
             personal::edit_rating,
             personal::goal,

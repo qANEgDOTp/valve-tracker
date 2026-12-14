@@ -102,7 +102,7 @@ pub async fn sync(db: &Store, api: &Api, id: u32, notify: impl Fn(i64)) -> Resul
     }
 }
 
-pub async fn detail(db: &Store, api: &Api, id: u32, mid: i64) -> Result<Value> {
+pub async fn detail(db: &Store, api: &Api, id: u32, mid: i64, refresh: bool) -> Result<Value> {
     let result: Option<Option<String>> = db
         .open()?
         .query_row(
@@ -112,12 +112,26 @@ pub async fn detail(db: &Store, api: &Api, id: u32, mid: i64) -> Result<Value> {
         )
         .optional()
         .map_err(sql)?;
-    match result {
+    let cached: Option<Value> = match result {
         None => return Err("Матч не найден в текущем аккаунте".into()),
-        Some(Some(data)) => return serde_json::from_str(&data).map_err(|_| "Ошибка кеша".into()),
-        _ => {}
+        Some(Some(data)) => serde_json::from_str(&data).ok(),
+        _ => None,
+    };
+    if let Some(data) = &cached {
+        if !refresh && data["schema"] == 2 {
+            return Ok(data.clone());
+        }
     }
-    let m = api.fetch(db, &format!("matches/{mid}")).await?;
+    let response = api.fetch(db, &format!("matches/{mid}")).await;
+    let m = match response {
+        Ok(value) => value,
+        Err(error) if !refresh && cached.is_some() => {
+            let mut data = cached.unwrap();
+            data["warning"] = json!(error);
+            return Ok(data);
+        }
+        Err(error) => return Err(error),
+    };
     if m["match_id"].as_i64() != Some(mid) {
         return Err("Ответ не соответствует выбранному матчу".into());
     }
@@ -125,7 +139,7 @@ pub async fn detail(db: &Store, api: &Api, id: u32, mid: i64) -> Result<Value> {
         .as_array()
         .filter(|p| !p.is_empty())
         .ok_or("Составы команд недоступны")?;
-    let fields="account_id hero_id player_slot kills deaths assists gold_per_min xp_per_min last_hits denies level hero_damage hero_healing tower_damage net_worth item_0 item_1 item_2 item_3 item_4 item_5";
+    let fields="account_id hero_id player_slot kills deaths assists gold_per_min xp_per_min last_hits denies level hero_damage hero_healing tower_damage net_worth item_0 item_1 item_2 item_3 item_4 item_5 times lh_t gold_t xp_t purchase_log neutral_item_history party_id party_size";
     let roster = players
         .iter()
         .map(|p| {
@@ -150,7 +164,7 @@ pub async fn detail(db: &Store, api: &Api, id: u32, mid: i64) -> Result<Value> {
         .iter()
         .find(|p| p["account_id"].as_u64() == Some(id as u64))
         .map(|p| p["purchases"].clone());
-    let saved = json!({"purchases":purchases,"players":roster,"radiant":m["radiant_score"],"dire":m["dire_score"]});
+    let saved = json!({"schema":2,"purchases":purchases,"players":roster,"radiant":m["radiant_score"],"dire":m["dire_score"]});
     db.open()?
         .execute(
             "UPDATE matches SET detail=?1 WHERE account=?2 AND id=?3",

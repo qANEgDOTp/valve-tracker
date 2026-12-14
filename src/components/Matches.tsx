@@ -47,7 +47,7 @@ export function MatchInfo({ match: m, navigate }: { match: Match; navigate: Navi
         'K / D / A': <Score game={m} />, KDA: kda(ratio(m)), 'GPM / XPM': number(m.gpm) + ' / ' + number(m.xpm),
       }).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>
-    {current.id ? <Teams match={m} /> : <p className="my-5">Демоматч. Данные о предметах и составах команд недоступны.</p>}
+    {current.id ? <Teams key={m.id} match={m} /> : <p className="my-5">Демоматч. Данные о предметах и составах команд недоступны.</p>}
     <button className="link" onClick={() => navigate('matches', m.hero.name)}>Другие матчи на герое <ArrowRight size={15} /></button>
   </>
 }

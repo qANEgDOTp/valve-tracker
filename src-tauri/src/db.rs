@@ -41,6 +41,9 @@ impl Store {
        time INTEGER NOT NULL, value INTEGER NOT NULL CHECK(value BETWEEN 0 AND 50000));
     CREATE TABLE IF NOT EXISTS images(key TEXT PRIMARY KEY, mime TEXT, bytes BLOB, at INTEGER);
     CREATE TABLE IF NOT EXISTS quota(id INTEGER PRIMARY KEY, day INTEGER, used INTEGER, until_time INTEGER);
+    CREATE TABLE IF NOT EXISTS teammates_cache(
+      account INTEGER REFERENCES accounts(id), peer INTEGER, page INTEGER, saved INTEGER,
+      data TEXT NOT NULL, PRIMARY KEY(account,peer,page));
     INSERT OR IGNORE INTO quota VALUES (1,0,0,0);
     PRAGMA user_version=1;").map_err(sql)?;
         Ok(db)
@@ -169,6 +172,7 @@ impl Store {
     pub fn clear(&self, id: u32) -> Result<()> {
         let mut c = self.open()?;
         let tx = c.transaction().map_err(sql)?;
+        tx.execute("DELETE FROM teammates_cache WHERE account=?1", [id]).map_err(sql)?;
         tx.execute("DELETE FROM matches WHERE account=?1", [id])
             .map_err(sql)?;
         tx.execute(

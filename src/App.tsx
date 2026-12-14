@@ -14,6 +14,7 @@ import './styles/pages.css'
 
 const History = lazy(() => import('./pages/History'))
 const Heroes = lazy(() => import('./pages/Heroes'))
+const Teammates = lazy(() => import('./pages/Teammates'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 const Rating = lazy(() => import('./pages/Rating'))
 const Settings = lazy(() => import('./pages/Settings'))
@@ -48,10 +49,10 @@ export default function App() {
           {error && <div className="notice warning" role="alert">{error}<button aria-label="Скрыть" onClick={() => setError('')}><X size={17} /></button></div>}
           {ready && current.id > 0 && !current.complete && historyCount > 0 && !error && progress === null &&
             <div className="notice">Сохранена часть истории. Обновите статистику для продолжения загрузки.</div>}
-          {group === 'opendota' && !['settings','rating'].includes(page) &&
+          {group === 'opendota' && !['settings','rating','teammates'].includes(page) &&
             <div className="notice site-note">По правилам OpenDota · матчи из разных групп дольше 6 минут с известным исходом. Турбо и события исключены.</div>}
           {!ready ? <p>Загрузка локальных данных…</p> :
-           !matches.length && historyCount > 0 && !['settings','rating'].includes(page) ?
+           !matches.length && historyCount > 0 && !['settings','rating','teammates'].includes(page) ?
              <section className="panel padded">
                <h2>{group === 'ranked' ? 'Рейтинговых матчей пока нет' : 'В этой группе пока нет матчей'}</h2>
                <p className="text-muted my-3">В сохранённой истории есть игры другой группы.</p>
@@ -59,12 +60,13 @@ export default function App() {
                  {fallback === 'ranked' ? 'Показать рейтинговые матчи' : fallback === 'allpick' ? 'Показать All Pick' : 'Показать остальные игры'}
                </button>
              </section> :
-           !historyCount && !['settings','rating'].includes(page) ?
+           !historyCount && !['settings','rating','teammates'].includes(page) ?
              <section className="panel padded"><h2>Сохранённых матчей нет</h2><p className="text-muted my-3">Обновите историю или проверьте доступность статистики в Dota 2.</p><button className="link" onClick={() => navigate('settings')}>Настройки аккаунта</button></section> :
           <Suspense fallback={<p role="status">Открываем раздел…</p>}>
             {page === 'home' && <Home {...trend} navigate={navigate} />}
             {page === 'matches' && <History key={hero} hero={hero} open={setMatch} />}
             {page === 'heroes' && <Heroes open={setMatch} navigate={navigate} selected={hero} />}
+            {page === 'teammates' && <Teammates open={setMatch} />}
             {page === 'analytics' && <Analytics />}
             {page === 'rating' && <Rating />}
             {page === 'settings' && <Settings compact={compact} setCompact={setCompact} />}

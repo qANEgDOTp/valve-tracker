@@ -99,9 +99,9 @@ fn live_sync() {
                 && first["duration"].is_number()
         );
         let mid = first["match_id"].as_i64().unwrap();
-        let teams = sync::detail(db, &api, id, mid).await.unwrap();
+        let teams = sync::detail(db, &api, id, mid, false).await.unwrap();
         println!("players: {}", teams["players"].as_array().unwrap().len());
-        assert_eq!(teams, sync::detail(db, &api, id, mid).await.unwrap());
+        assert_eq!(teams, sync::detail(db, &api, id, mid, false).await.unwrap());
         let key = "items:blink".to_string();
         let icon = api.image(db, key.clone()).await.unwrap();
         assert!(icon.starts_with("data:image/png"));
@@ -213,11 +213,11 @@ fn offline_cache_and_quota() {
             .unwrap_err()
             .contains("Лимит"));
         assert_eq!(
-            sync::detail(db, &api, 1, 55).await.unwrap()["purchases"][0],
+            sync::detail(db, &api, 1, 55, false).await.unwrap()["purchases"][0],
             "blink"
         );
         assert!(db.snapshot(1).unwrap().contains("blink"));
-        assert!(sync::detail(db, &api, 2, 55).await.is_err());
+        assert!(sync::detail(db, &api, 2, 55, false).await.is_err());
         assert!(api.image(db, "heroes:../test".into()).await.is_err());
     });
     assert!(db.profile(1, &json!({"profile":null})).is_err());
@@ -257,7 +257,7 @@ fn live_resume_two_pages() {
         let mid = rows.iter().find(|m| m["game_mode"] == 22).unwrap()["match_id"]
             .as_i64()
             .unwrap();
-        let teams = sync::detail(db, &api, id, mid).await.unwrap();
+        let teams = sync::detail(db, &api, id, mid, false).await.unwrap();
         println!(
             "roster · {} players",
             teams["players"].as_array().unwrap().len()

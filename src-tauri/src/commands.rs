@@ -36,8 +36,14 @@ pub async fn image(db: State<'_, Store>, api: State<'_, Api>, key: String) -> Re
     api.image(&db, key).await
 }
 #[tauri::command]
-pub async fn detail(db: State<'_, Store>, api: State<'_, Api>, id: u32, mid: i64) -> Result<Value> {
-    sync::detail(&db, &api, id, mid).await
+pub async fn detail(
+    db: State<'_, Store>,
+    api: State<'_, Api>,
+    id: u32,
+    mid: i64,
+    refresh: Option<bool>,
+) -> Result<Value> {
+    sync::detail(&db, &api, id, mid, refresh.unwrap_or(false)).await
 }
 #[tauri::command]
 pub async fn clear(db: State<'_, Store>, api: State<'_, Api>, id: u32) -> Result<()> {
