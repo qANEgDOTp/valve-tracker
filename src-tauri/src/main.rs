@@ -4,6 +4,7 @@ use tauri::Manager;
 mod api;
 mod commands;
 mod db;
+mod deadlock;
 mod personal;
 mod sync;
 mod teammates;
@@ -17,6 +18,7 @@ fn main() {
                 db::Store::new(app.path().app_local_data_dir()?).map_err(std::io::Error::other)?;
             app.manage(store);
             app.manage(api::Api::new()?);
+            app.manage(deadlock::DeadlockApi::new()?);
             if let Some(window) = app.get_webview_window("main") {
                 if let Some(monitor) = window.current_monitor()? {
                     let size = monitor
@@ -38,6 +40,7 @@ fn main() {
             commands::image,
             commands::clear,
             commands::detail,
+            deadlock::deadlock_snapshot,
             teammates::teammates,
             teammates::teammate_matches,
             teammates::teammate_rosters,

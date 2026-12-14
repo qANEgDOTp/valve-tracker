@@ -1,5 +1,5 @@
 import { MatchGroups } from './MatchGroups'
-import { UsersRound, Shield } from 'lucide-react'
+import { UsersRound, Shield, UserRound } from 'lucide-react'
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
@@ -14,6 +14,8 @@ import { Artwork } from './Artwork'
 import { date, hour } from '../utils/format'
 import type { Page, Navigate } from '../types/tracker'
 import { Modal } from './Modal'
+import { GameSwitcher } from './GameSwitcher'
+import type { Game } from '../services/deadlock'
 
 const links = { home: LayoutGrid, matches: History, heroes: Shield, matchups: Swords, teammates: UsersRound, analytics: ChartNoAxesCombined, rating: Trophy, settings: Settings }
 const desktop = isTauri() ? getCurrentWindow() : null
@@ -48,14 +50,24 @@ interface Props {
   navigate: Navigate
   compact: boolean
   setCompact: (compact: boolean) => void
+  game: Game
+  chooseGame: (game: Game) => void
+  deadlock: { busy: boolean; saved?: number | null; refresh: () => void }
   children: ReactNode
 }
-export function Chrome({ page, navigate, compact, setCompact, children }: Props) {
+export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, deadlock, children }: Props) {
   const { current: player, busy, sync, profiles, select, setError } = useTracker()
-  const status = busy ? 'Синхронизация…' : player.synced ? 'Обновлено ' + date(player.synced * 1000) + ', ' + hour(player.synced * 1000) : 'Нет синхронизации'
+  const isDeadlock = game === 'deadlock'
+  const updating = isDeadlock ? deadlock.busy : busy
+  const synced = isDeadlock ? deadlock.saved : player.synced
+  const status = updating ? 'Синхронизация…' : synced ? 'Обновлено ' + date(synced * 1000) + ', ' + hour(synced * 1000) : 'Нет синхронизации'
   const [account, setAccount] = useState(false)
   const [popup, setPopup] = useState<'about'>()
   const toggle = compact ? 'Развернуть меню' : 'Свернуть меню'
+  function openSettings() {
+    chooseGame('dota')
+    navigate('settings')
+  }
   useEffect(() => {
     if (!account) return
     const outside = (event: Event) => { if (!(event.target as Element).closest('.account')) setAccount(false) }
@@ -76,50 +88,57 @@ export function Chrome({ page, navigate, compact, setCompact, children }: Props)
         <span>Dota <b>Tracker</b></span>
       </div>
       <nav aria-label="Основное меню">
-        {(Object.keys(links) as Page[]).map(key => {
+        {(isDeadlock ? ['home' as const] : Object.keys(links) as Page[]).map(key => {
           const Icon = links[key]
           return <button key={key} className={'nav-link nav-' + key}
-            aria-current={page === key ? 'page' : undefined} title={labels[key]} aria-label={labels[key]}
-            onClick={() => navigate(key)}>
+            aria-current={isDeadlock || page === key ? 'page' : undefined} title={labels[key]} aria-label={labels[key]}
+            onClick={() => { if (!isDeadlock) navigate(key) }}>
             <Icon size={20} /><span>{labels[key]}</span>
           </button>
         })}
       </nav>
       <button className="about" onClick={() => setPopup('about')} aria-label="О приложении" title="О приложении">
-        <CircleHelp size={17} /><span>О приложении</span><small>v0.5.2</small>
+        <CircleHelp size={17} /><span>О приложении</span><small>v0.6.0</small>
       </button>
     </aside>
     <header onMouseDown={drag}>
       <button className="icon-button" aria-label={toggle} title={toggle} onClick={() => setCompact(!compact)}>
         {compact ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
       </button>
-      <h1>{labels[page]}</h1>
-      {!player.id && <button className="demo-tag" aria-label="Демоданные" title="Демоданные" onClick={() => setPopup('about')}><FlaskConical size={14} /><span>Демоданные</span></button>}
-      {page !== 'rating' && page !== 'settings' && page !== 'teammates' && <MatchGroups />}
+      <h1>{isDeadlock ? 'Deadlock' : labels[page]}</h1>
+      {!isDeadlock && !player.id && <button className="demo-tag" aria-label="Демоданные" title="Демоданные" onClick={() => setPopup('about')}><FlaskConical size={14} /><span>Демоданные</span></button>}
+      {!isDeadlock && page !== 'rating' && page !== 'settings' && page !== 'teammates' && <MatchGroups />}
       <div className="spacer" />
-      <div className="sync-state" title={status}>{player.synced ? <i className="online-dot" /> : <CloudOff size={16} />}<span>{status}</span></div>
-      <button className="refresh" disabled={busy} aria-label={player.id ? 'Обновить' : 'Добавить аккаунт'} title={player.id ? 'Обновить статистику' : 'Добавить аккаунт'} onClick={() => player.id ? void sync() : navigate('settings')}>
+      <div className="sync-state" title={status}>{synced ? <i className="online-dot" /> : <CloudOff size={16} />}<span>{status}</span></div>
+      <button className="refresh" disabled={updating} aria-label={player.id ? 'Обновить' : 'Добавить аккаунт'} title={player.id ? 'Обновить статистику' : 'Добавить аккаунт'} onClick={() => {
+        if (!player.id) openSettings()
+        else if (isDeadlock) deadlock.refresh()
+        else void sync()
+      }}>
         {player.id ? <RefreshCw size={16} /> : <span className="plus-icon">+</span>}<span>{player.id ? 'Обновить' : 'Добавить аккаунт'}</span>
       </button>
+      <GameSwitcher game={game} choose={chooseGame} />
       <div className="account" title={status}>
         <button className="user" onClick={() => setAccount(!account)} aria-expanded={account} aria-label="Меню профиля">
-          <Artwork asset={player.id ? "avatar:" + (player.avatar || "") : player.avatar!} /><span>{player.name}</span><ChevronDown size={15} />
+          {isDeadlock && !player.id ? <UserRound size={21}/> : <Artwork asset={player.id ? "avatar:" + (player.avatar || "") : player.avatar!} />}
+          <span>{isDeadlock && !player.id ? 'Выбрать аккаунт' : player.name}</span><ChevronDown size={15} />
         </button>
         {account && <div className="popover panel">
-          <strong>{player.name}</strong><p>{player.id ? 'ID ' + player.id : 'Демонстрационный профиль'}</p>
-          {[...profiles, {id: 0, name:'Демопрофиль'}].filter(p => p.id !== player.id).map(p =>
+          <strong>{isDeadlock && !player.id ? 'Steam-аккаунты' : player.name}</strong><p>{player.id ? 'ID ' + player.id : isDeadlock ? 'Выбери подключённый аккаунт' : 'Демонстрационный профиль'}</p>
+          {(isDeadlock ? profiles : [...profiles, {id: 0, name:'Демопрофиль'}]).filter(p => p.id !== player.id).map(p =>
             <button key={p.id} disabled={busy} className="account-row" onClick={() => { setAccount(false); setError(''); void select(p.id); navigate('home') }}>{p.name} {p.id || ''}</button>)}
-          <button className="link" onClick={() => { setAccount(false); navigate('settings') }}>Настройки профиля</button>
+          <button className="link" onClick={() => { setAccount(false); openSettings() }}>Настройки профиля</button>
         </div>}
       </div>
       <WindowControls />
     </header>
     {children}
     {popup && <Modal title="Dota Tracker" close={() => setPopup(undefined)}>
-      <p className="mb-3 text-main">Dota Tracker · 0.5.2</p>
+      <p className="mb-3 text-main">Dota Tracker · 0.6.0</p>
+      <p className="mb-3">Данные Deadlock загружаются через Deadlock API.</p>
       <p className="mb-3">В «Рейтинг» входят только рейтинговые матчи. Обычный All Pick вынесен отдельно. В «Остальных играх» доступны события, турбо и прочие режимы. «OpenDota» объединяет подходящие матчи из разных групп по правилам сайта.</p>
       <p>Независимое приложение для статистики Dota 2. Данные профилей поступают из OpenDota. Рейтинг MMR вводится вручную. Приложение не связано с Valve.</p>
-      {!player.id && <p className="mt-4">Сейчас открыт пример. Все показатели и матчи вымышлены.</p>}
+      {!isDeadlock && !player.id && <p className="mt-4">Сейчас открыт пример. Все показатели и матчи вымышлены.</p>}
       <div className="flex justify-end mt-6"><button className="primary" onClick={() => setPopup(undefined)}>Понятно</button></div>
     </Modal>}
   </div>

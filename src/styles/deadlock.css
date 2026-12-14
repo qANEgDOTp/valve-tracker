@@ -1,0 +1,12 @@
+.game-switch { position: relative; flex: none; }
+.game-switch .game-trigger { gap: 6px; padding-inline: 7px; min-height: 34px; color: var(--color-main); }
+.game-options { min-width: 132px; padding: 6px; z-index: 5; }
+.game-options button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 9px; border-radius: 6px; text-align: left; }
+.game-options button:hover { background: #62679b55; }
+.game-options button[aria-pressed=true] { background: #5b5c99; }
+.deadlock-profile { display: flex; align-items: center; gap: 14px; }
+.deadlock-profile img { width: 58px; height: 58px; border-radius: 10px; }
+.deadlock-summary { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.deadlock-summary > div { padding: 8px 0; }
+@container toolbar (max-width: 1290px) { .game-trigger span { display: none; } }
+@media (max-width: 960px) { .game-switch .game-trigger { padding-inline: 4px; } }

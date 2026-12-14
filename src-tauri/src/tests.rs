@@ -232,6 +232,32 @@ fn offline_cache_and_quota() {
 }
 
 #[test]
+#[ignore = "uses the linked account provided for this run"]
+fn live_deadlock_history_and_offline_cache() {
+    let id: u32 = std::env::var("DOTA_TRACKER_DEADLOCK_TEST_ID").unwrap().parse().unwrap();
+    let directory = Temp::new();
+    let db = &directory.0;
+    db.profile(id, &json!({"profile":{"account_id":id}})).unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+    runtime.block_on(async {
+        let api = crate::deadlock::DeadlockApi::new().unwrap();
+        let snapshot = crate::deadlock::snapshot(db,&api,id,true).await.unwrap();
+        let data = serde_json::to_value(&snapshot).unwrap();
+        let rows = data["matches"].as_array().expect("public match history");
+        assert!(!rows.is_empty());
+        let wins = rows.iter().filter(|row| row["player_match_outcome"] == 1).count();
+        let losses = rows.iter().filter(|row| row["player_match_outcome"] == 2).count();
+        println!("Deadlock: {} matches, {wins} wins, {losses} losses, profile={}", rows.len(), data["profile"]["name"].is_string());
+        let names = data["heroes"].as_array().unwrap();
+        assert!(!names.is_empty());
+        assert!(data["profile"]["name"].is_string());
+        let cached = crate::deadlock::snapshot(db,&api,id,false).await.unwrap();
+        assert_eq!(data, serde_json::to_value(cached).unwrap());
+        assert_eq!(db.snapshot(id).unwrap(), "[]");
+    });
+}
+
+#[test]
 #[ignore = "checks interrupted pagination against the public API"]
 fn live_resume_two_pages() {
     let temp = Temp::new();

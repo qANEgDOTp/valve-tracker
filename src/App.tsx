@@ -12,6 +12,10 @@ import './styles/shell.css'
 import './styles/dashboard.css'
 import './styles/pages.css'
 import './styles/winter.css'
+import './styles/deadlock.css'
+import { Deadlock } from './pages/Deadlock'
+import { useDeadlock } from './state/Deadlock'
+import type { Game } from './services/deadlock'
 
 const History = lazy(() => import('./pages/History'))
 const Heroes = lazy(() => import('./pages/Heroes'))
@@ -24,6 +28,9 @@ const Settings = lazy(() => import('./pages/Settings'))
 export default function App() {
   const { current, progress, scanning, cancel, error, setError, ready, matches, group, historyCount, groups, chooseGroup } = useTracker()
   const [page, setPage] = useState<Page>('home')
+  const [game, setGame] = useState<Game>(()=>localStorage.getItem('tracker.game')==='deadlock'?'deadlock':'dota')
+  const isDeadlock = game === 'deadlock'
+  const deadlock = useDeadlock(isDeadlock && ready, current.id)
   const [period, setPeriod] = useState<WindowSize>(20)
   const [hero, setHero] = useState<string>()
   const [match, setMatch] = useState<Match>()
@@ -31,6 +38,13 @@ export default function App() {
   useEffect(() => { localStorage.setItem('tracker.compact', compact ? '1' : '0') }, [compact])
   useEffect(() => { setMatch(undefined); setHero(undefined) }, [current.id])
   const content = useRef<HTMLElement>(null)
+  function chooseGame(value: Game) {
+    if (value === game) return
+    localStorage.setItem('tracker.game',value)
+    setMatch(undefined)
+    setGame(value)
+    content.current?.scrollTo(0,0)
+  }
   useEffect(() => {
     setMatch(undefined)
     if (page !== 'settings') content.current?.scrollTo(0, 0)
@@ -44,9 +58,11 @@ export default function App() {
   const fallback = groups.ranked.length ? 'ranked' : groups.allpick.length ? 'allpick' : 'other'
   const trend = { period, setPeriod, open: setMatch }
   return (
-    <Chrome {...{ page, navigate, compact, setCompact }}>
-      <main ref={content} aria-label={labels[page]} tabIndex={-1}>
+    <Chrome {...{ page, navigate, compact, setCompact, game, chooseGame }} deadlock={{ ...deadlock, saved:deadlock.data?.saved }}>
+      <main ref={content} aria-label={isDeadlock ? 'Deadlock' : labels[page]} tabIndex={-1}>
         <div className="content" key={current.id}>
+          {isDeadlock ? !ready ? <p role="status">Загрузка аккаунтов…</p> :
+            <Deadlock id={current.id} {...deadlock} connect={()=>{chooseGame('dota');navigate('settings')}}/> : <>
           {progress !== null && <div className="notice" role="status"><span>{progress ? (scanning ? 'Проверено матчей · ' : 'Сохранено во всех режимах · ') + progress : 'Подключение к OpenDota…'}</span><button className="link" onClick={cancel}>Остановить</button></div>}
           {error && <div className="notice warning" role="alert">{error}<button aria-label="Скрыть" onClick={() => setError('')}><X size={17} /></button></div>}
           {ready && current.id > 0 && !current.complete && historyCount > 0 && !error && progress === null &&
@@ -74,9 +90,10 @@ export default function App() {
             {page === 'rating' && <Rating />}
             {page === 'settings' && <Settings compact={compact} setCompact={setCompact} />}
           </Suspense>}
+          </>}
         </div>
       </main>
-      {match && <Modal wide={!!current.id} title={current.id ? 'Матч №' + match.id : 'Детали матча'} close={() => setMatch(undefined)}>
+      {!isDeadlock && match && <Modal wide={!!current.id} title={current.id ? 'Матч №' + match.id : 'Детали матча'} close={() => setMatch(undefined)}>
         <MatchInfo match={match} navigate={navigate} />
       </Modal>}
     </Chrome>
