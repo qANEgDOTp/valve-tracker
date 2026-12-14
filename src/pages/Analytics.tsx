@@ -6,6 +6,7 @@ import { bySuccess, heroStats, summarize } from '../utils/stats'
 import { byDuration, consistency, daily, longest, periods } from '../utils/analysis'
 import type { Match } from '../types/tracker'
 import { Artwork } from '../components/Artwork'
+import { PersonalRecords } from '../components/PersonalRecords'
 
 const metrics = {rate:'Винрейт, %',kda:'KDA',gpm:'GPM',xpm:'XPM',count:'Матчи'}
 export function Durations({ games }: { games: Match[] }) {
@@ -16,10 +17,11 @@ export function Durations({ games }: { games: Match[] }) {
     </div>)}</div>
   </section>
 }
-export default function Analytics() {
+export default function Analytics({open}:{open:(match:Match)=>void}) {
   const { matches,referenceTime:now }=useTracker()
   const [days,setDays]=useState(30)
   const [field,setField]=useState<keyof typeof metrics>('rate')
+  const [records,setRecords]=useState(false)
   const [games,previous]=periods(matches,days,now)
   const row=summarize(games), before=summarize(previous)
   const delta=row.rate-before.rate
@@ -28,6 +30,11 @@ export default function Analytics() {
   const chart=daily(games,days,now)
   const quality = Number.isFinite(delta) && row.victories+row.losses>=5 && before.victories+before.losses>=5
   return <>
+    <div className="segmented analytics-tabs" aria-label="Раздел аналитики">
+      <button type="button" aria-pressed={!records} onClick={()=>setRecords(false)}>Обзор</button>
+      <button type="button" aria-pressed={records} onClick={()=>setRecords(true)}>Личные рекорды</button>
+    </div>
+    {records ? <PersonalRecords open={open}/> : <>
     <section className="panel padded">
       <div className="section-head">
         <h2>Сравнение периодов</h2>
@@ -69,5 +76,6 @@ export default function Analytics() {
         <span>{gamesLabel(r.count)}</span><span>{kda(r.kda)} KDA</span><strong>{percent(r.rate)}</strong>
       </div>) : <p>Ни один герой пока не набрал достаточно матчей.</p>}
     </section>
+    </>}
   </>
 }

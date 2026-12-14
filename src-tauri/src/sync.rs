@@ -6,7 +6,7 @@ use rusqlite::{params, OptionalExtension};
 use serde_json::{json, Value};
 use std::sync::atomic::Ordering;
 const BATCH: usize = 300;
-const FIELDS:&str="duration game_mode lobby_type hero_id start_time kills deaths assists gold_per_min xp_per_min last_hits item_0 item_1 item_2 item_3 item_4 item_5";
+const FIELDS:&str="duration game_mode lobby_type hero_id start_time kills deaths assists gold_per_min xp_per_min last_hits hero_damage heroes item_0 item_1 item_2 item_3 item_4 item_5";
 
 pub fn account_id(text: &str) -> Result<u32> {
     let msg = "Введите Account ID или SteamID64 из 17 цифр";
@@ -24,6 +24,16 @@ pub fn account_id(text: &str) -> Result<u32> {
     Ok(id as u32)
 }
 pub async fn sync(db: &Store, api: &Api, id: u32, notify: impl Fn(i64)) -> Result<()> {
+    sync_history(db, api, id, false, notify).await
+}
+
+pub async fn sync_history(
+    db: &Store,
+    api: &Api,
+    id: u32,
+    full: bool,
+    notify: impl Fn(i64),
+) -> Result<()> {
     let _guard = api
         .syncing
         .try_lock()
@@ -72,7 +82,8 @@ pub async fn sync(db: &Store, api: &Api, id: u32, notify: impl Fn(i64)) -> Resul
         if offset == 0 {
             newest = page.first().and_then(|m| m["match_id"].as_i64());
         }
-        let overlap = !backfill
+        let overlap = !full
+            && !backfill
             && old_head > 0
             && page
                 .iter()
@@ -90,7 +101,11 @@ pub async fn sync(db: &Store, api: &Api, id: u32, notify: impl Fn(i64)) -> Resul
             None
         };
         let count = db.save_page(id, page, cutoff, boundary, done)?;
-        notify(count);
+        notify(if full {
+            offset + page.len() as i64
+        } else {
+            count
+        });
         if done {
             return Ok(());
         }

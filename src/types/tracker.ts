@@ -1,4 +1,4 @@
-export type Page = 'home' | 'matches' | 'heroes' | 'teammates' | 'analytics' | 'rating' | 'settings'
+export type Page = 'home' | 'matches' | 'heroes' | 'matchups' | 'teammates' | 'analytics' | 'rating' | 'settings'
 export type Navigate = (page: Page, hero?: string) => void
 export type WindowSize = 10 | 20 | 50 | 100
 export type MatchGroup = 'ranked' | 'allpick' | 'other'
@@ -18,6 +18,8 @@ export interface Match {
   significant: boolean
   items?: number[]
   purchases?: string[]
+  damage?: number
+  lineup?: { allies: Hero[]; enemies: Hero[] }
   kills: number
   deaths: number
   assists: number

@@ -60,7 +60,19 @@ impl Store {
     pub fn snapshot(&self, account: u32) -> Result<String> {
         let c = self.open()?;
         let mut q = c
-            .prepare("SELECT CASE WHEN detail IS NULL THEN data ELSE json_set(data,'$.purchases',json_extract(detail,'$.purchases')) END FROM matches WHERE account=?1 ORDER BY started DESC,id DESC")
+            .prepare("SELECT CASE WHEN detail IS NULL THEN data ELSE json_set(
+                data, '$.purchases', json_extract(detail,'$.purchases'),
+                '$.hero_damage', COALESCE(json_extract(data,'$.hero_damage'), (
+                    SELECT json_extract(p.value,'$.hero_damage') FROM json_each(detail,'$.players') p
+                    WHERE json_extract(p.value,'$.player_slot') = json_extract(data,'$.player_slot') LIMIT 1
+                )),
+                '$.cached_heroes', json((
+                    SELECT json_group_object(json_extract(p.value,'$.player_slot'),
+                        json_object('hero_id',json_extract(p.value,'$.hero_id')))
+                    FROM json_each(detail,'$.players') p
+                    WHERE json_type(p.value,'$.player_slot') = 'integer'
+                ))
+            ) END FROM matches WHERE account=?1 ORDER BY started DESC,id DESC")
             .map_err(sql)?;
         let mut rows = q.query([account]).map_err(sql)?;
         let mut result = String::from("[");

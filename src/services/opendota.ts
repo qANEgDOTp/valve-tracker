@@ -2,6 +2,7 @@ import catalog from '../data/catalog.json' with { type: 'json' }
 import rules from '../data/match-groups.json' with { type: 'json' }
 import type { Match, Hero, MatchGroup } from '../types/tracker.ts'
 import { modes } from '../data/ru.ts'
+import { side } from '../utils/party.ts'
 
 export type Raw = Record<string, unknown>
 const heroes = new Map<number, Hero>(Object.entries(catalog.heroes).map(([key, pair]) =>
@@ -46,6 +47,20 @@ export function modeLabel(key: string) {
 export function equipment(m: Raw): number[] {
   return Array.from({length: 6}, (_, i) => numeric(m['item_' + i])).filter(x => x > 0)
 }
+function lineup(field: unknown, slot: number, heroId: unknown): NonNullable<Match['lineup']> | undefined {
+  const team = side(slot)
+  if (team === undefined || !field || typeof field !== 'object' || Array.isArray(field)) return
+  const data = field as Record<string, Raw | null>
+  if (data[slot]?.hero_id !== heroId || !(numeric(heroId) > 0)) return
+  const result: NonNullable<Match['lineup']> = { allies: [], enemies: [] }
+  for (const [key, player] of Object.entries(data)) {
+    if (!/^(0|[1-9][0-9]*)$/.test(key) || !player || !(numeric(player.hero_id) > 0)) continue
+    const position = Number(key), playerTeam = side(position)
+    if (position === slot || playerTeam === undefined) continue
+    result[playerTeam === team ? 'allies' : 'enemies'].push(heroFor(player.hero_id))
+  }
+  return result
+}
 export function fromApi(m: Raw): Match {
   const slot = numeric(m.player_slot)
   const group = matchGroup(m)
@@ -56,6 +71,8 @@ export function fromApi(m: Raw): Match {
     significant: isSignificant(m),
     kills: numeric(m.kills), deaths: numeric(m.deaths), assists: numeric(m.assists),
     gpm: numeric(m.gold_per_min), xpm: numeric(m.xp_per_min), creeps: numeric(m.last_hits),
+    damage: numeric(m.hero_damage),
+    lineup: lineup(m.heroes,slot,m.hero_id) ?? lineup(m.cached_heroes,slot,m.hero_id),
     items: equipment(m), purchases: Array.isArray(m.purchases) ? m.purchases.filter(x => typeof x === 'string') : undefined,
   }
 }

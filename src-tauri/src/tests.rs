@@ -188,7 +188,7 @@ fn offline_cache_and_quota() {
     db.profile(1, &json!({"profile":{"account_id":1}})).unwrap();
     db.save_page(
         1,
-        &[json!({"match_id":55,"start_time":1000})],
+        &[json!({"match_id":55,"start_time":1000,"player_slot":128,"hero_id":1})],
         0,
         Some(55),
         true,
@@ -199,7 +199,10 @@ fn offline_cache_and_quota() {
         .unwrap();
     c.execute(
         "UPDATE matches SET detail=?1",
-        [json!({"players":[{}],"purchases":["blink"]}).to_string()],
+        [json!({"players":[
+            {"player_slot":128,"hero_id":1,"hero_damage":4200},
+            {"player_slot":0,"hero_id":2,"hero_damage":10000}
+        ],"purchases":["blink"]}).to_string()],
     )
     .unwrap();
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -216,7 +219,11 @@ fn offline_cache_and_quota() {
             sync::detail(db, &api, 1, 55, false).await.unwrap()["purchases"][0],
             "blink"
         );
-        assert!(db.snapshot(1).unwrap().contains("blink"));
+        let history: serde_json::Value = serde_json::from_str(&db.snapshot(1).unwrap()).unwrap();
+        assert_eq!(history[0]["purchases"][0], "blink");
+        assert_eq!(history[0]["hero_damage"], 4200);
+        assert_eq!(history[0]["cached_heroes"]["128"]["hero_id"], 1);
+        assert_eq!(history[0]["cached_heroes"]["0"]["hero_id"], 2);
         assert!(sync::detail(db, &api, 2, 55, false).await.is_err());
         assert!(api.image(db, "heroes:../test".into()).await.is_err());
     });

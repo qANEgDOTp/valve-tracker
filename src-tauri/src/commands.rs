@@ -20,12 +20,17 @@ pub async fn update(
     api: State<'_, Api>,
     account: String,
     progress: Channel<i64>,
+    full: Option<bool>,
 ) -> Result<()> {
     let id = sync::account_id(&account)?;
-    sync::sync(&db, &api, id, |n| {
+    let notify = |n| {
         let _ = progress.send(n);
-    })
-    .await
+    };
+    if full.unwrap_or(false) {
+        sync::sync_history(&db, &api, id, true, notify).await
+    } else {
+        sync::sync(&db, &api, id, notify).await
+    }
 }
 #[tauri::command]
 pub fn cancel(api: State<'_, Api>) {

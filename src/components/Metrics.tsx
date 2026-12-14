@@ -34,9 +34,9 @@ export function Metrics() {
       <span><Target className="text-win" />Винрейт</span>
       <div><strong>{percent(total.rate)}</strong>
         {Number.isFinite(total.rate) && <svg viewBox="0 0 40 40" className="win-donut" aria-hidden="true">
-          <circle cx="20" cy="20" r="16" fill="none" stroke="#cc6876" strokeWidth="5" />
+          <circle cx="20" cy="20" r="16" fill="none" stroke="#242b48" strokeWidth="4" />
           <circle cx="20" cy="20" r="16" pathLength="100" strokeDasharray={total.rate + ' 100'}
-            transform="rotate(-90 20 20)" fill="none" stroke="#60cda2" strokeWidth="5" />
+            transform="rotate(-90 20 20)" fill="none" stroke="#B4A2FF" strokeWidth="4" strokeLinecap="round" />
         </svg>}
       </div>
     </div>

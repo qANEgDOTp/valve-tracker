@@ -10,8 +10,8 @@ export async function history(id: number): Promise<Match[]> {
   const rows = JSON.parse(await request<string>('history', { id })) as Raw[]
   return rows.map(fromApi)
 }
-export async function update(id: number, onProgress: (n: number) => void) {
+export async function update(id: number, onProgress: (n: number) => void, full = false) {
   const progress = new Channel<number>()
   progress.onmessage = onProgress
-  return request<void>('update', { account: String(id), progress })
+  return request<void>('update', { account: String(id), progress, full })
 }

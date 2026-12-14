@@ -11,21 +11,23 @@ import type { Match, Navigate, Page, WindowSize } from './types/tracker'
 import './styles/shell.css'
 import './styles/dashboard.css'
 import './styles/pages.css'
+import './styles/winter.css'
 
 const History = lazy(() => import('./pages/History'))
 const Heroes = lazy(() => import('./pages/Heroes'))
 const Teammates = lazy(() => import('./pages/Teammates'))
+const Matchups = lazy(() => import('./pages/Matchups'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 const Rating = lazy(() => import('./pages/Rating'))
 const Settings = lazy(() => import('./pages/Settings'))
 
 export default function App() {
-  const { current, progress, cancel, error, setError, ready, matches, group, historyCount, groups, chooseGroup } = useTracker()
+  const { current, progress, scanning, cancel, error, setError, ready, matches, group, historyCount, groups, chooseGroup } = useTracker()
   const [page, setPage] = useState<Page>('home')
   const [period, setPeriod] = useState<WindowSize>(20)
   const [hero, setHero] = useState<string>()
   const [match, setMatch] = useState<Match>()
-  const [compact, setCompact] = useState(() => localStorage.getItem('tracker.compact') === '1')
+  const [compact, setCompact] = useState(() => localStorage.getItem('tracker.compact') !== '0')
   useEffect(() => { localStorage.setItem('tracker.compact', compact ? '1' : '0') }, [compact])
   useEffect(() => { setMatch(undefined); setHero(undefined) }, [current.id])
   const content = useRef<HTMLElement>(null)
@@ -45,14 +47,14 @@ export default function App() {
     <Chrome {...{ page, navigate, compact, setCompact }}>
       <main ref={content} aria-label={labels[page]} tabIndex={-1}>
         <div className="content" key={current.id}>
-          {progress !== null && <div className="notice" role="status"><span>{progress ? 'Сохранено во всех режимах · ' + progress : 'Подключение к OpenDota…'}</span><button className="link" onClick={cancel}>Остановить</button></div>}
+          {progress !== null && <div className="notice" role="status"><span>{progress ? (scanning ? 'Проверено матчей · ' : 'Сохранено во всех режимах · ') + progress : 'Подключение к OpenDota…'}</span><button className="link" onClick={cancel}>Остановить</button></div>}
           {error && <div className="notice warning" role="alert">{error}<button aria-label="Скрыть" onClick={() => setError('')}><X size={17} /></button></div>}
           {ready && current.id > 0 && !current.complete && historyCount > 0 && !error && progress === null &&
             <div className="notice">Сохранена часть истории. Обновите статистику для продолжения загрузки.</div>}
           {group === 'opendota' && !['settings','rating','teammates'].includes(page) &&
             <div className="notice site-note">По правилам OpenDota · матчи из разных групп дольше 6 минут с известным исходом. Турбо и события исключены.</div>}
           {!ready ? <p>Загрузка локальных данных…</p> :
-           !matches.length && historyCount > 0 && !['settings','rating','teammates'].includes(page) ?
+           !matches.length && historyCount > 0 && !['settings','rating','teammates','matchups','analytics'].includes(page) ?
              <section className="panel padded">
                <h2>{group === 'ranked' ? 'Рейтинговых матчей пока нет' : 'В этой группе пока нет матчей'}</h2>
                <p className="text-muted my-3">В сохранённой истории есть игры другой группы.</p>
@@ -60,14 +62,15 @@ export default function App() {
                  {fallback === 'ranked' ? 'Показать рейтинговые матчи' : fallback === 'allpick' ? 'Показать All Pick' : 'Показать остальные игры'}
                </button>
              </section> :
-           !historyCount && !['settings','rating','teammates'].includes(page) ?
+           !historyCount && !['settings','rating','teammates','matchups','analytics'].includes(page) ?
              <section className="panel padded"><h2>Сохранённых матчей нет</h2><p className="text-muted my-3">Обновите историю или проверьте доступность статистики в Dota 2.</p><button className="link" onClick={() => navigate('settings')}>Настройки аккаунта</button></section> :
           <Suspense fallback={<p role="status">Открываем раздел…</p>}>
             {page === 'home' && <Home {...trend} navigate={navigate} />}
             {page === 'matches' && <History key={hero} hero={hero} open={setMatch} />}
             {page === 'heroes' && <Heroes open={setMatch} navigate={navigate} selected={hero} />}
             {page === 'teammates' && <Teammates open={setMatch} />}
-            {page === 'analytics' && <Analytics />}
+            {page === 'matchups' && <Matchups key={group} open={setMatch} />}
+            {page === 'analytics' && <Analytics open={setMatch} />}
             {page === 'rating' && <Rating />}
             {page === 'settings' && <Settings compact={compact} setCompact={setCompact} />}
           </Suspense>}

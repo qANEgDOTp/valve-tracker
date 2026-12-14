@@ -24,6 +24,7 @@ function useStore() {
   }
   const [ratings, setRatings] = useState<Rating[]>(demoRatings)
   const [progress, setProgress] = useState<number | null>(null)
+  const [scanning, setScanning] = useState(false)
   const [error, setError] = useState('')
   const [ready, setReady] = useState(!api.desktop)
   const serial = useRef(0)
@@ -56,13 +57,14 @@ function useStore() {
     return () => { serial.current++ }
   }, [])
 
-  async function sync(id = current.id) {
+  async function sync(id = current.id, full = false) {
     if (!id || running.current) return
     running.current = true
+    setScanning(full)
     setProgress(0)
     setError('')
     try {
-      await api.update(id, n => { if (running.current) setProgress(n) })
+      await api.update(id, n => { if (running.current) setProgress(n) }, full)
     } catch (e) { setError(String(e)) }
     finally {
       try {
@@ -71,6 +73,7 @@ function useStore() {
       } catch (e) { setError(String(e)) }
       running.current = false
       setProgress(null)
+      setScanning(false)
     }
   }
   async function clear() {
@@ -105,8 +108,8 @@ function useStore() {
     }, current.interval * 60000)
     return () => clearInterval(timer)
   }, [current.id,current.interval,busy])
-  return { saveGoal, saveRating, notePurchases, profiles, current, matches, rows, total, ratings, progress, busy, error, ready, setError,
-    sync, clear, select, group, groups, chooseGroup, historyCount: history.length, referenceTime,
+  return { saveGoal, saveRating, notePurchases, profiles, current, matches, rows, total, ratings, progress, scanning, busy, error, ready, setError,
+    sync, clear, select, group, groups, history, chooseGroup, historyCount: history.length, referenceTime,
     cancel: () => api.request('cancel').catch(e => setError(String(e))) }
 }
 const Store = createContext<ReturnType<typeof useStore> | null>(null)
