@@ -21,6 +21,13 @@
   background: linear-gradient(170deg, #394267, var(--winter-sidebar) 58%, #282e4d);
   border-color: var(--winter-border);
 }
+.shell:not(.compact) .brand {
+  container-type: inline-size;
+  padding-inline: 14px;
+  gap: 8px;
+}
+.shell:not(.compact) .brand img { width: 30px; flex: none; }
+.shell:not(.compact) .brand span { font-size: clamp(16px, 11.8cqi, 21px); }
 .shell header { background: #2e3558; border-color: var(--winter-border); }
 .shell .nav-link, .shell .about { color: #d0d4eb; border-color: var(--winter-border); }
 .shell .nav-link[aria-current=page] {
