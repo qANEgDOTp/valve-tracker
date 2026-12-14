@@ -1,9 +1,9 @@
 use super::{api::Api, db::Store, sync};
 use serde_json::json;
 
-struct Temp(Store);
+pub(crate) struct Temp(pub(crate) Store);
 impl Temp {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let name = format!(
             "tracker-test-{}-{:?}",
             std::process::id(),
@@ -249,8 +249,17 @@ fn live_deadlock_history_and_offline_cache() {
         let losses = rows.iter().filter(|row| row["player_match_outcome"] == 2).count();
         println!("Deadlock: {} matches, {wins} wins, {losses} losses, profile={}", rows.len(), data["profile"]["name"].is_string());
         let names = data["heroes"].as_array().unwrap();
-        assert!(!names.is_empty());
+        assert!(names.iter().any(|hero| hero["images"]["icon_image_small_webp"].is_string()));
         assert!(data["profile"]["name"].is_string());
+        if let Ok(mid) = std::env::var("DOTA_TRACKER_DEADLOCK_TEST_MATCH") {
+            let mid: u64 = mid.parse().unwrap();
+            assert!(rows.iter().any(|row| row["match_id"] == mid));
+            let details = crate::deadlock::match_details(db,&api,id,mid).await.unwrap();
+            let details = serde_json::to_value(details).unwrap();
+            assert!(details["players"].as_array().unwrap().iter().any(|player| player["account_id"] == id));
+            let cached = crate::deadlock::match_details(db,&api,id,mid).await.unwrap();
+            assert_eq!(details,serde_json::to_value(cached).unwrap());
+        }
         let cached = crate::deadlock::snapshot(db,&api,id,false).await.unwrap();
         assert_eq!(data, serde_json::to_value(cached).unwrap());
         assert_eq!(db.snapshot(id).unwrap(), "[]");

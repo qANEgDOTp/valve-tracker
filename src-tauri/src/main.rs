@@ -41,6 +41,7 @@ fn main() {
             commands::clear,
             commands::detail,
             deadlock::deadlock_snapshot,
+            deadlock::deadlock_match,
             teammates::teammates,
             teammates::teammate_matches,
             teammates::teammate_rosters,

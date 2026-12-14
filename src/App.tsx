@@ -15,7 +15,7 @@ import './styles/winter.css'
 import './styles/deadlock.css'
 import { Deadlock } from './pages/Deadlock'
 import { useDeadlock } from './state/Deadlock'
-import type { Game } from './services/deadlock'
+import type { DeadlockPage, Game } from './services/deadlock'
 
 const History = lazy(() => import('./pages/History'))
 const Heroes = lazy(() => import('./pages/Heroes'))
@@ -28,6 +28,7 @@ const Settings = lazy(() => import('./pages/Settings'))
 export default function App() {
   const { current, progress, scanning, cancel, error, setError, ready, matches, group, historyCount, groups, chooseGroup } = useTracker()
   const [page, setPage] = useState<Page>('home')
+  const [deadlockPage, setDeadlockPage] = useState<DeadlockPage>('home')
   const [game, setGame] = useState<Game>(()=>localStorage.getItem('tracker.game')==='deadlock'?'deadlock':'dota')
   const isDeadlock = game === 'deadlock'
   const deadlock = useDeadlock(isDeadlock && ready, current.id)
@@ -55,14 +56,20 @@ export default function App() {
     setMatch(undefined)
     content.current?.scrollTo(0, 0)
   }
+  function navigateDeadlock(next: DeadlockPage) {
+    setDeadlockPage(next)
+    content.current?.scrollTo(0,0)
+  }
   const fallback = groups.ranked.length ? 'ranked' : groups.allpick.length ? 'allpick' : 'other'
   const trend = { period, setPeriod, open: setMatch }
   return (
-    <Chrome {...{ page, navigate, compact, setCompact, game, chooseGame }} deadlock={{ ...deadlock, saved:deadlock.data?.saved }}>
-      <main ref={content} aria-label={isDeadlock ? 'Deadlock' : labels[page]} tabIndex={-1}>
+    <Chrome {...{ page, navigate, compact, setCompact, game, chooseGame }} deadlock={{ ...deadlock,
+      saved:deadlock.data?.saved, page:deadlockPage, navigate:navigateDeadlock }}>
+      <main ref={content} aria-label={isDeadlock ? 'Deadlock · '+labels[deadlockPage] : labels[page]} tabIndex={-1}>
         <div className="content" key={current.id}>
           {isDeadlock ? !ready ? <p role="status">Загрузка аккаунтов…</p> :
-            <Deadlock id={current.id} {...deadlock} connect={()=>{chooseGame('dota');navigate('settings')}}/> : <>
+            <Deadlock id={current.id} {...deadlock} page={deadlockPage} navigate={navigateDeadlock}
+              connect={()=>{chooseGame('dota');navigate('settings')}}/> : <>
           {progress !== null && <div className="notice" role="status"><span>{progress ? (scanning ? 'Проверено матчей · ' : 'Сохранено во всех режимах · ') + progress : 'Подключение к OpenDota…'}</span><button className="link" onClick={cancel}>Остановить</button></div>}
           {error && <div className="notice warning" role="alert">{error}<button aria-label="Скрыть" onClick={() => setError('')}><X size={17} /></button></div>}
           {ready && current.id > 0 && !current.complete && historyCount > 0 && !error && progress === null &&

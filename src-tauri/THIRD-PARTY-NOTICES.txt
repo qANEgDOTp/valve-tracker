@@ -1,8 +1,9 @@
-Dota Tracker 0.6.0
+Valve Tracker 0.7.0
 Сторонние материалы и уведомления
 
 Dota 2 и игровые изображения принадлежат Valve. Независимое приложение для личного использования.
-Данные профилей и матчей — OpenDota (https://www.opendota.com/).
+Данные Dota 2 — OpenDota (https://www.opendota.com/).
+Данные и игровые изображения Deadlock доступны через Deadlock API (https://api.deadlock-api.com/docs).
 Справочники — https://github.com/odota/dotaconstants
 Ранги — https://github.com/odota/web
 Портреты и предметы — https://cdn.cloudflare.steamstatic.com/apps/dota2/

@@ -15,9 +15,10 @@ import { date, hour } from '../utils/format'
 import type { Page, Navigate } from '../types/tracker'
 import { Modal } from './Modal'
 import { GameSwitcher } from './GameSwitcher'
-import type { Game } from '../services/deadlock'
+import type { DeadlockPage, Game } from '../services/deadlock'
 
 const links = { home: LayoutGrid, matches: History, heroes: Shield, matchups: Swords, teammates: UsersRound, analytics: ChartNoAxesCombined, rating: Trophy, settings: Settings }
+const deadlockLinks: readonly DeadlockPage[] = ['home','matches','heroes','analytics']
 const desktop = isTauri() ? getCurrentWindow() : null
 
 function drag(event: MouseEvent) {
@@ -52,7 +53,7 @@ interface Props {
   setCompact: (compact: boolean) => void
   game: Game
   chooseGame: (game: Game) => void
-  deadlock: { busy: boolean; saved?: number | null; refresh: () => void }
+  deadlock: { busy: boolean; saved?: number | null; refresh: () => void; page: DeadlockPage; navigate: (page: DeadlockPage) => void }
   children: ReactNode
 }
 export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, deadlock, children }: Props) {
@@ -85,27 +86,27 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
     <aside>
       <div className="brand" onMouseDown={drag}>
         <img width="36" height="38" src="/mark.svg" alt="" draggable="false" />
-        <span>Dota <b>Tracker</b></span>
+        <span>Valve <b>Tracker</b></span>
       </div>
       <nav aria-label="Основное меню">
-        {(isDeadlock ? ['home' as const] : Object.keys(links) as Page[]).map(key => {
+        {(isDeadlock ? deadlockLinks : Object.keys(links) as Page[]).map(key => {
           const Icon = links[key]
           return <button key={key} className={'nav-link nav-' + key}
-            aria-current={isDeadlock || page === key ? 'page' : undefined} title={labels[key]} aria-label={labels[key]}
-            onClick={() => { if (!isDeadlock) navigate(key) }}>
+            aria-current={(isDeadlock ? deadlock.page : page) === key ? 'page' : undefined} title={labels[key]} aria-label={labels[key]}
+            onClick={() => { if (isDeadlock) deadlock.navigate(key as DeadlockPage); else navigate(key) }}>
             <Icon size={20} /><span>{labels[key]}</span>
           </button>
         })}
       </nav>
       <button className="about" onClick={() => setPopup('about')} aria-label="О приложении" title="О приложении">
-        <CircleHelp size={17} /><span>О приложении</span><small>v0.6.0</small>
+        <CircleHelp size={17} /><span>О приложении</span><small>v0.7.0</small>
       </button>
     </aside>
     <header onMouseDown={drag}>
       <button className="icon-button" aria-label={toggle} title={toggle} onClick={() => setCompact(!compact)}>
         {compact ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
       </button>
-      <h1>{isDeadlock ? 'Deadlock' : labels[page]}</h1>
+      <h1>{isDeadlock ? (deadlock.page === 'home' ? 'Deadlock' : labels[deadlock.page]) : labels[page]}</h1>
       {!isDeadlock && !player.id && <button className="demo-tag" aria-label="Демоданные" title="Демоданные" onClick={() => setPopup('about')}><FlaskConical size={14} /><span>Демоданные</span></button>}
       {!isDeadlock && page !== 'rating' && page !== 'settings' && page !== 'teammates' && <MatchGroups />}
       <div className="spacer" />
@@ -126,18 +127,21 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
         {account && <div className="popover panel">
           <strong>{isDeadlock && !player.id ? 'Steam-аккаунты' : player.name}</strong><p>{player.id ? 'ID ' + player.id : isDeadlock ? 'Выбери подключённый аккаунт' : 'Демонстрационный профиль'}</p>
           {(isDeadlock ? profiles : [...profiles, {id: 0, name:'Демопрофиль'}]).filter(p => p.id !== player.id).map(p =>
-            <button key={p.id} disabled={busy} className="account-row" onClick={() => { setAccount(false); setError(''); void select(p.id); navigate('home') }}>{p.name} {p.id || ''}</button>)}
+            <button key={p.id} disabled={busy} className="account-row" onClick={() => {
+              setAccount(false); setError(''); void select(p.id)
+              if (isDeadlock) deadlock.navigate('home'); else navigate('home')
+            }}>{p.name} {p.id || ''}</button>)}
           <button className="link" onClick={() => { setAccount(false); openSettings() }}>Настройки профиля</button>
         </div>}
       </div>
       <WindowControls />
     </header>
     {children}
-    {popup && <Modal title="Dota Tracker" close={() => setPopup(undefined)}>
-      <p className="mb-3 text-main">Dota Tracker · 0.6.0</p>
+    {popup && <Modal title="Valve Tracker" close={() => setPopup(undefined)}>
+      <p className="mb-3 text-main">Valve Tracker · 0.7.0</p>
       <p className="mb-3">Данные Deadlock загружаются через Deadlock API.</p>
       <p className="mb-3">В «Рейтинг» входят только рейтинговые матчи. Обычный All Pick вынесен отдельно. В «Остальных играх» доступны события, турбо и прочие режимы. «OpenDota» объединяет подходящие матчи из разных групп по правилам сайта.</p>
-      <p>Независимое приложение для статистики Dota 2. Данные профилей поступают из OpenDota. Рейтинг MMR вводится вручную. Приложение не связано с Valve.</p>
+      <p>Независимое приложение для статистики Dota 2 и Deadlock. Данные Dota 2 поступают из OpenDota. Рейтинг MMR вводится вручную. Приложение не связано с Valve.</p>
       {!isDeadlock && !player.id && <p className="mt-4">Сейчас открыт пример. Все показатели и матчи вымышлены.</p>}
       <div className="flex justify-end mt-6"><button className="primary" onClick={() => setPopup(undefined)}>Понятно</button></div>
     </Modal>}
