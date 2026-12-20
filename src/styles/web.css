@@ -2,22 +2,42 @@
 .shell.web .content { min-width: 0; }
 .shell.web .scroll-table { max-width: 100%; }
 .shell.web img[data-pending] { opacity: 0; }
+.web-document, .web-document body { background: var(--winter-background); }
 
 @media (max-width: 820px) {
+  .web-document, .web-document body, .web-document #root {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   .shell.web, .shell.web.compact, .shell.web:not(.compact), .shell.web:has(header .match-groups) {
+    --mobile-safe-top: env(safe-area-inset-top, 0px);
+    --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --mobile-safe-left: env(safe-area-inset-left, 0px);
+    --mobile-safe-right: env(safe-area-inset-right, 0px);
+    --mobile-nav-item-height: 53px;
+    --mobile-nav-padding: 5px;
+    --mobile-nav-height: calc(var(--mobile-nav-item-height) + 2 * var(--mobile-nav-padding) + 1px + var(--mobile-safe-bottom));
+    position: fixed;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+    box-sizing: border-box;
+    padding-bottom: var(--mobile-nav-height);
+    overflow: hidden;
     grid-template-columns: minmax(0,1fr);
-    grid-template-rows: auto minmax(0,1fr) auto;
-    height: 100vh;
-    height: 100dvh;
+    grid-template-rows: auto minmax(0,1fr);
   }
   .shell.web header, .shell.web header:has(.match-groups) {
     grid-row: 1;
     grid-column: 1;
     flex-wrap: wrap;
     gap: 8px;
-    padding: calc(9px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 9px max(12px,env(safe-area-inset-left));
+    padding: calc(9px + var(--mobile-safe-top)) max(12px,var(--mobile-safe-right)) 9px max(12px,var(--mobile-safe-left));
     min-width: 0;
     position: relative;
+    background: var(--winter-background);
   }
   .shell.web header h1 { flex: 1; min-width: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; }
   .shell.web header > .icon-button, .shell.web header > .spacer, .shell.web .sync-state { display: none; }
@@ -54,25 +74,29 @@
   .shell.web header .match-groups button:last-child::before { display: none; }
   .shell.web header .match-groups small { display: inline; font-size: 11px; }
   .shell.web aside {
-    grid-row: 3;
-    grid-column: 1;
+    position: fixed;
+    inset: auto 0 0;
+    grid-row: auto;
+    grid-column: auto;
+    box-sizing: border-box;
+    height: var(--mobile-nav-height);
     border-right: 0;
     border-top: 1px solid var(--border);
-    padding: 5px max(7px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));
+    padding: var(--mobile-nav-padding) max(7px,var(--mobile-safe-right)) calc(var(--mobile-nav-padding) + var(--mobile-safe-bottom)) max(7px,var(--mobile-safe-left));
     z-index: 4;
   }
   .shell.web aside .brand, .shell.web aside > .game-switch, .shell.web aside .about { display: none; }
   .shell.web aside nav { flex-direction: row; justify-content: space-around; padding: 0; gap: 2px; overflow: visible; }
   .shell.web aside .nav-link {
     display: flex; flex-direction: column; flex: 1 1 0; min-width: 0;
-    height: 53px; align-items: center; justify-content: center; padding: 3px 2px;
+    height: var(--mobile-nav-item-height); align-items: center; justify-content: center; padding: 3px 2px;
     gap: 4px; border-radius: 6px; margin: 0; font-size: 10.5px; text-align: center;
   }
   .shell.web aside .nav-link svg { width: 19px; height: 19px; }
   .shell.web aside .nav-link span { display: block; white-space: normal; line-height: 1.05; overflow-wrap: anywhere; }
   .shell.web aside .nav-rating { display: none; }
   .shell.web main { grid-row: 2; grid-column: 1; min-height: 0; min-width: 0; overscroll-behavior: contain; }
-  .shell.web .content { padding: 12px max(12px,env(safe-area-inset-right)) 18px max(12px,env(safe-area-inset-left)); gap: 12px; width: 100%; }
+  .shell.web .content { padding: 12px max(12px,var(--mobile-safe-right)) 18px max(12px,var(--mobile-safe-left)); gap: 12px; width: 100%; }
   .shell.web .panel, .shell.web .board, .shell.web .dl-board { min-width: 0; }
   .shell.web .padded { padding: 14px; }
   .shell.web .winter-intro, .shell.web .board, .shell.web .dl-intro, .shell.web .dl-board { grid-template-columns: minmax(0,1fr); gap: 12px; }
@@ -126,7 +150,11 @@
   .shell.web .setting > select { max-width: 100%; }
   .shell.web .setting > div { min-width: 0; }
   .shell.web .export .match-groups { flex-wrap: wrap; max-width: 100%; }
-  .shell.web .modal, .shell.web .modal.wide { width: calc(100vw - 18px); max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .shell.web .modal, .shell.web .modal.wide {
+    width: calc(100vw - 18px);
+    max-height: calc(100svh - 20px - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+    max-height: calc(100dvh - 20px - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+  }
   .shell.web .modal > div { padding: 15px; }
   .shell.web .dl-detail-title { flex-wrap: wrap; }
   .shell.web .dl-detail-title > div { min-width: 0; }

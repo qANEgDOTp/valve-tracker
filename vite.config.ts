@@ -18,12 +18,13 @@ function webPwa(): Plugin {
     },
     transformIndexHtml(html) {
       return {
-        html: html.replace('initial-scale=1','initial-scale=1, viewport-fit=cover').replaceAll('#080809','#252b49'),
+        html: html.replace('<html lang="ru">','<html lang="ru" class="web-document">')
+          .replace('initial-scale=1','initial-scale=1, viewport-fit=cover').replaceAll('#080809','#252b49'),
         tags: [
           {tag:'link',attrs:{rel:'manifest',href:base+'manifest.webmanifest'},injectTo:'head'},
           {tag:'link',attrs:{rel:'apple-touch-icon',href:base+'pwa/apple-touch-icon.png'},injectTo:'head'},
           {tag:'meta',attrs:{name:'apple-mobile-web-app-capable',content:'yes'},injectTo:'head'},
-          {tag:'meta',attrs:{name:'apple-mobile-web-app-status-bar-style',content:'black-translucent'},injectTo:'head'},
+          {tag:'meta',attrs:{name:'apple-mobile-web-app-status-bar-style',content:'default'},injectTo:'head'},
         ],
       }
     },
@@ -32,8 +33,8 @@ function webPwa(): Plugin {
         ...readdirSync(resolve(output,'assets')).map(name=>'assets/'+name)]
       const digest = createHash('sha256')
       for (const file of files) digest.update(readFileSync(resolve(output,file)))
-      const version = digest.digest('hex').slice(0,16)
       const worker = readFileSync(fileURLToPath(new URL('./src/web-sw.js',import.meta.url)),'utf8')
+      const version = digest.update(worker).digest('hex').slice(0,16)
       writeFileSync(resolve(output,'sw.js'),worker.replace('__PRECACHE_FILES__',JSON.stringify(files)).replace('__BUILD_VERSION__',version))
     },
   }

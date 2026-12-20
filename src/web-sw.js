@@ -4,10 +4,13 @@ const files = __PRECACHE_FILES__
 const index = new URL('index.html', self.registration.scope).href
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(file=>new URL(file,self.registration.scope).href))))
+  event.waitUntil(caches.open(cacheName)
+    .then(cache => cache.addAll(files.map(file=>new Request(new URL(file,self.registration.scope), {cache:'reload'}))))
+    .then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(prefix)&&key!==cacheName).map(key=>caches.delete(key))))
+  // One previous cache protects hashed chunks still referenced by an open page during an update.
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(prefix)&&key!==cacheName).slice(0,-1).map(key=>caches.delete(key))))
     .then(()=>self.clients.claim()))
 })
 self.addEventListener('fetch', event => {
@@ -16,7 +19,10 @@ self.addEventListener('fetch', event => {
   const scope = new URL(self.registration.scope)
   if (request.method!=='GET'||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname)) return
   if (request.mode==='navigate') {
-    event.respondWith(fetch(request).catch(()=>caches.open(cacheName).then(cache=>cache.match(index))))
+    event.respondWith(fetch(request,{cache:'no-cache'}).then(async response=>{
+      if(response.ok)return response
+      return await (await caches.open(cacheName)).match(index) ?? response
+    }).catch(()=>caches.open(cacheName).then(cache=>cache.match(index))))
     return
   }
   // Only cache this application's static files. Game API responses belong to IndexedDB.
@@ -24,6 +30,11 @@ self.addEventListener('fetch', event => {
   event.respondWith(caches.open(cacheName).then(async cache=>{
     const saved = await cache.match(request)
     if (saved) return saved
+    if (url.pathname.startsWith(scope.pathname+'assets/')) {
+      const previous = (await caches.keys()).filter(key=>key.startsWith(prefix)&&key!==cacheName).at(-1)
+      const oldChunk = previous ? await (await caches.open(previous)).match(request) : undefined
+      if (oldChunk) return oldChunk
+    }
     const response = await fetch(request)
     if (response.ok && response.type==='basic') await cache.put(request,response.clone())
     return response
