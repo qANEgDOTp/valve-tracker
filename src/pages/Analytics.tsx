@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useTracker } from '../state/Tracker'
 import { date, gamesLabel, kda, lossesLabel, number, percent, winsLabel } from '../utils/format'
 import { bySuccess, heroStats, summarize } from '../utils/stats'
@@ -8,7 +8,7 @@ import type { Match } from '../types/tracker'
 import { Artwork } from '../components/Artwork'
 import { PersonalRecords } from '../components/PersonalRecords'
 
-const metrics = {rate:'Винрейт, %',kda:'KDA',gpm:'GPM',xpm:'XPM',count:'Матчи'}
+const metrics = {rate:'Матчи и винрейт',kda:'KDA',gpm:'GPM',xpm:'XPM'}
 type Metric = keyof typeof metrics
 type DailyStats = ReturnType<typeof daily>[number]
 
@@ -22,7 +22,7 @@ function DailyTooltip({ day, field }: { day: DailyStats; field: Metric }) {
   return <div className="chart-tip">
     <strong>{date(day.time)}</strong>
     <p>Сыграно {gamesLabel(day.count)}</p>
-    {field !== 'count' && <p>{metrics[field]} · <b>{metricValue(field, day[field])}</b></p>}
+    <p>{field === 'rate' ? 'Винрейт' : metrics[field]} · <b>{metricValue(field, day[field])}</b></p>
     {day.count > 0 && <p className="flex gap-3 mt-1">
       <span className="text-win">{winsLabel(day.victories)}</span>
       <span className="text-loss">{lossesLabel(day.losses)}</span>
@@ -49,6 +49,7 @@ export default function Analytics({open}:{open:(match:Match)=>void}) {
   const best=bySuccess(heroStats(games))
   const stdev=consistency(games)
   const chart=daily(games,days,now)
+  const combined=field==='rate'
   const quality = Number.isFinite(delta) && row.victories+row.losses>=5 && before.victories+before.losses>=5
   return <>
     <div className="segmented analytics-tabs" aria-label="Раздел аналитики">
@@ -76,25 +77,34 @@ export default function Analytics({open}:{open:(match:Match)=>void}) {
       <div className="section-head"><h2>Показатели по дням</h2>
         <div className="segmented">{(Object.keys(metrics) as Metric[]).map(key=><button aria-pressed={field===key} key={key} onClick={()=>setField(key)}>{metrics[key]}</button>)}</div>
       </div>
-      <p className="text-muted daily-chart-note">Каждый столбец — показатель за один день. Наведи на дату, чтобы увидеть число матчей и результаты.</p>
+      {combined && <div className="daily-chart-legend">
+        <span><i className="daily-legend-bar"/>Матчи · левая шкала</span>
+        <span><i className="daily-legend-line"/>Винрейт · правая шкала</span>
+      </div>}
+      <p className="text-muted daily-chart-note">Наведи на график, чтобы увидеть количество матчей и результаты за день.</p>
       <div className="chart daily-chart">
         <ResponsiveContainer height="100%" width="100%" minWidth={0}>
-          <BarChart data={chart} margin={{top:8,right:12,bottom:5,left:2}} barCategoryGap="25%">
-            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4"/>
+          <ComposedChart data={chart} margin={{top:8,right:12,bottom:5,left:2}} barCategoryGap="25%">
+            <CartesianGrid yAxisId="metric" vertical={false} stroke="var(--border)" strokeDasharray="4 4"/>
             <XAxis dataKey="time" tickFormatter={date} tick={{fill:'var(--color-muted)'}} minTickGap={24} tickMargin={10} axisLine={false} tickLine={false}/>
-            <YAxis tick={{fill:'var(--color-muted)'}} axisLine={false} tickLine={false}
+            <YAxis yAxisId="metric" tick={{fill:'var(--color-muted)'}} axisLine={false} tickLine={false}
               width={52} tickMargin={7} allowDecimals={field==='kda'}
-              domain={field==='rate'?[0,100]:[0,'auto']}
-              ticks={field==='rate'?[0,25,50,75,100]:undefined}
-              tickFormatter={value=>field==='rate'?value+'%':String(value)}/>
+              domain={[0,'auto']}/>
+            {combined && <YAxis yAxisId="winrate" orientation="right" domain={[0,100]} ticks={[0,25,50,75,100]}
+              width={49} tickMargin={7} axisLine={false} tickLine={false}
+              tick={{fill:'var(--winter-blue)'}} tickFormatter={value=>value+'%'}/>}
             <Tooltip filterNull={false} cursor={{fill:'var(--winter-hover)',opacity:.6}} isAnimationActive={false}
               content={({active,label})=>{
                 const day=chart.find(point=>point.time===Number(label))
                 return active&&day?<DailyTooltip day={day} field={field}/>:null
               }}/>
-            <Bar name={metrics[field]} dataKey={field} fill="var(--color-accent)" radius={[3,3,0,0]}
-              maxBarSize={34} minPointSize={value=>value===0&&field!=='count'?3:0} isAnimationActive={false}/>
-          </BarChart>
+            <Bar yAxisId="metric" name={combined?'Матчи':metrics[field]} dataKey={combined?'count':field}
+              fill="var(--color-accent)" radius={[3,3,0,0]}
+              maxBarSize={34} minPointSize={value=>value===0&&!combined?3:0} isAnimationActive={false}/>
+            {combined && <Line yAxisId="winrate" name="Винрейт" dataKey="rate" type="linear"
+              stroke="var(--winter-blue)" strokeWidth={2} dot={{r:3,fill:'var(--winter-blue)'}}
+              activeDot={{r:5}} connectNulls={false} isAnimationActive={false}/>}
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
     </section>
