@@ -1,13 +1,13 @@
 import { useTracker } from './state/Tracker'
 import { X } from 'lucide-react'
 import './styles/live.css'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Chrome } from './components/Chrome'
 import { Modal } from './components/Modal'
 import { MatchInfo } from './components/Matches'
 import { labels } from './data/ru'
 import Home from './pages/Home'
-import type { Match, Navigate, Page, WindowSize } from './types/tracker'
+import type { Match, Navigate, Page, Theme, WindowSize } from './types/tracker'
 import './styles/shell.css'
 import './styles/dashboard.css'
 import './styles/pages.css'
@@ -44,6 +44,16 @@ export default function App() {
   const [period, setPeriod] = useState<WindowSize>(20)
   const [hero, setHero] = useState<string>()
   const [match, setMatch] = useState<Match>()
+  const [theme, setTheme] = useState<Theme>(() => web && localStorage.getItem('tracker.theme') === 'dark' ? 'dark' : 'winter')
+  useLayoutEffect(() => {
+    if (!web) return
+    const root = document.documentElement
+    root.dataset.theme = theme
+    localStorage.setItem('tracker.theme', theme)
+    const background = getComputedStyle(root).getPropertyValue('--winter-background').trim()
+    document.body.style.backgroundColor = background
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)
+  }, [theme])
   const [compact, setCompact] = useState(() => web ? localStorage.getItem('tracker.compact') === '1' : localStorage.getItem('tracker.compact') !== '0')
   useEffect(() => { localStorage.setItem('tracker.compact', compact ? '1' : '0') }, [compact])
   useEffect(() => { setMatch(undefined); setHero(undefined) }, [current.id])
@@ -129,7 +139,7 @@ export default function App() {
             {page === 'matchups' && <Matchups key={group} open={setMatch} />}
             {page === 'analytics' && <Analytics open={setMatch} />}
             {page === 'rating' && <Rating />}
-            {page === 'settings' && <Settings compact={compact} setCompact={setCompact} />}
+            {page === 'settings' && <Settings compact={compact} setCompact={setCompact} theme={theme} setTheme={setTheme} />}
           </Suspense>}
           </>}
         </div>

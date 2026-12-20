@@ -35,6 +35,38 @@
   --pad: clamp(15px, 1.4vw, 21px);
 }
 
+/* Dark theme — shared colours for Dota 2 and Deadlock in web mode. */
+.web-document[data-theme="dark"] {
+  --color-main: #f1f3f5;
+  --color-muted: #b5beca;
+  --color-accent: #8dbaff;
+  --color-win: #77dbad;
+  --color-loss: #ff9daa;
+  --winter-background: #101215;
+  --winter-sidebar: #15181c;
+  --winter-card: #1c2025;
+  --winter-raised: #252a31;
+  --winter-inset: #15191e;
+  --winter-primary: #75a8f1;
+  --winter-border: #414952;
+  --winter-divider: #30363e;
+  --winter-control-border: #626d7a;
+  --winter-selected: #283b53;
+  --winter-hover: #29313b;
+  --winter-track: #2b323c;
+  --winter-blue: #79bbf5;
+  --winter-gold: #efc571;
+  --winter-orange: #f5a36c;
+  --winter-neutral: #a6b0bf;
+  --winter-win-bg: #19392e;
+  --winter-loss-bg: #432830;
+  --winter-contrast: #101923;
+  --winter-chart-fill: #8dbaff25;
+  --winter-shadow: #00000070;
+  --winter-modal-overlay: #0b0c0fcb;
+  --winter-art-overlay: #15181cbb;
+}
+
 /* Application chrome */
 .shell { background: var(--winter-background); }
 .shell.compact { grid-template-columns: 68px minmax(0, 1fr); }

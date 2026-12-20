@@ -4,8 +4,14 @@ import { useTracker } from '../state/Tracker'
 import { Preferences } from '../components/Preferences'
 import { Modal } from '../components/Modal'
 import { web } from '../services/native'
+import type { Theme } from '../types/tracker'
 
-export default function Settings({ compact, setCompact }: { compact: boolean; setCompact: (value: boolean) => void }) {
+export default function Settings({ compact, setCompact, theme, setTheme }: {
+  compact: boolean
+  setCompact: (value: boolean) => void
+  theme: Theme
+  setTheme: (value: Theme) => void
+}) {
   const { current, profiles, select, sync, clear, setError, busy } = useTracker()
   const [text, setText] = useState('')
   const [confirm, setConfirm] = useState(false)
@@ -39,6 +45,13 @@ export default function Settings({ compact, setCompact }: { compact: boolean; se
     </section>}
     <section className="panel padded">
       <h2>Интерфейс</h2>
+      {web && <div className="setting">
+        <label htmlFor="theme"><strong>Тема оформления</strong></label>
+        <select id="theme" className="ml-auto" value={theme} onChange={e => setTheme(e.target.value as Theme)}>
+          <option value="winter">Winter 2021</option>
+          <option value="dark">Тёмная</option>
+        </select>
+      </div>}
       <div className="setting"><strong>Язык</strong><select className="ml-auto" aria-label="Язык"><option value="ru">Русский</option></select></div>
       <div className="setting"><strong>Свернуть боковую панель</strong>
         <button className="switch" role="switch" aria-checked={compact} aria-label="Свернуть боковую панель" onClick={() => setCompact(!compact)} />
