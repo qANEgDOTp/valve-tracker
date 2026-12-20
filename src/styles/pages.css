@@ -76,6 +76,8 @@ select:hover, input:hover { border-color: var(--color-accent); }
 .samples div { display: grid; gap: 5px; padding: var(--pad); }
 .samples strong { font-size: 1.7em; }
 .rating-chart { height: 300px; margin-top: 32px; }
+.daily-chart-note { font-size: var(--small); margin-top: 12px; }
+.daily-chart { height: clamp(245px, 35vh, 330px); margin-top: 12px; }
 .setting { display: flex; align-items: center; gap: 16px; padding: 20px 0; }
 .setting:last-child { padding-bottom: 4px; }
 .setting + .setting { border-top: 1px solid var(--border); }

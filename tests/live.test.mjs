@@ -34,7 +34,11 @@ test('Сравнение календарных периодов без пере
   const days=daily(current,30,now)
   assert.equal(days.length,30)
   assert.equal(days.reduce((a,g)=>a+g.count,0),current.length)
-  assert.equal(daily([],7,now)[0].rate,null)
+  assert.equal(days.reduce((a,g)=>a+g.victories,0),current.filter(m=>m.won===true).length)
+  assert.equal(days.reduce((a,g)=>a+g.losses,0),current.filter(m=>m.won===false).length)
+  const emptyDay=daily([],7,now)[0]
+  assert.equal(emptyDay.rate,null)
+  assert.equal(emptyDay.count,0)
   assert.equal(longest(matches.slice(0,10),true),4)
   assert.equal(byDuration(current).reduce((a,g)=>a+g.count,0),current.length)
   assert.equal(consistency(Array(6).fill(matches[0])),0)

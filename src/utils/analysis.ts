@@ -1,5 +1,5 @@
 import type { Match } from '../types/tracker.ts'
-import { mean, rate, ratio, summarize } from './stats.ts'
+import { mean, ratio, summarize } from './stats.ts'
 
 export const day = 86400000
 export function periods(games: Match[], days: number, now: number) {
@@ -42,8 +42,11 @@ export function daily(games: Match[], days: number, now: number) {
     data.get(t.setHours(0,0,0,0))?.push(m)
   }
   const val=(v:number)=>Number.isFinite(v)?Number(v.toFixed(2)):null
-  return [...data].map(([time,group])=>({
-    time,count:group.length,rate:val(rate(group)),kda:val(mean(group,ratio)),
-    gpm:val(mean(group,m=>m.gpm)),xpm:val(mean(group,m=>m.xpm)),
-  }))
+  return [...data].map(([time,group])=>{
+    const stats = summarize(group)
+    return {
+      time,count:stats.count,victories:stats.victories,losses:stats.losses,
+      rate:val(stats.rate),kda:val(stats.kda),gpm:val(stats.gpm),xpm:val(stats.xpm),
+    }
+  })
 }
