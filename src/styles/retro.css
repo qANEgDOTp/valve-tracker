@@ -1,0 +1,179 @@
+/* Frutiger Aero — daylight glass, sky-blue chrome and glossy controls. */
+.web-document[data-theme="aero"] {
+  color-scheme: light;
+  --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --color-main: #163c54;
+  --color-muted: #3c6075;
+  --color-accent: #005b96;
+  --color-win: #176b31;
+  --color-loss: #a82c3a;
+  --winter-background: #c9eafa;
+  --winter-sidebar: #dcf2fc;
+  --winter-card: #eff9fd;
+  --winter-raised: #e1f3fa;
+  --winter-inset: #f5fbfe;
+  --winter-primary: #1476b2;
+  --winter-border: #7aa9c0;
+  --winter-divider: #a6cadb;
+  --winter-control-border: #5d879e;
+  --winter-selected: #bde8fa;
+  --winter-hover: #d5effa;
+  --winter-track: #c3deec;
+  --winter-blue: #176b9f;
+  --winter-gold: #855600;
+  --winter-orange: #a44d14;
+  --winter-neutral: #5a7484;
+  --winter-win-bg: #d9f1d8;
+  --winter-loss-bg: #fce1e6;
+  --winter-contrast: #ffffff;
+  --winter-chart-fill: #389edb28;
+  --winter-shadow: #2c6c9636;
+  --winter-modal-overlay: #123e5a70;
+  --winter-art-overlay: #dcf2fce0;
+  --radius: 12px;
+  --aero-wallpaper: radial-gradient(ellipse at 9% 2%, #ffffffd9 0%, transparent 46%),
+    radial-gradient(ellipse at 100% 116%, #a8e46f 0%, #b6e9b69c 25%, transparent 52%),
+    linear-gradient(145deg, #7ecbf3 0%, #cbeffc 53%, #88cde5 100%);
+  --aero-chrome: linear-gradient(180deg, #f8fdff 0%, #dff3fc 52%, #bfdfef 100%);
+  --aero-glass: linear-gradient(155deg, #ffffffee 0%, #effaffed 50%, #ddf1fae8 100%);
+  --aero-button: linear-gradient(180deg, #f8fdff 0%, #dbf4ff 48%, #a2d9f4 49%, #beeaff 100%);
+  --aero-active: linear-gradient(180deg, #fcfeff 0%, #dbf6ff 48%, #a2d9f4 50%, #bce9fa 100%);
+  --aero-edge: #ffffffd9;
+  --aero-glass-shadow: 0 1px 1px var(--aero-edge) inset, 0 3px 10px var(--winter-shadow);
+}
+
+.web-document[data-theme="aero"] body,
+.web-document[data-theme="terminal"] body { font-family: var(--font-sans); }
+
+.web-document[data-theme="aero"] .shell.web { background: var(--aero-wallpaper); }
+.web-document[data-theme="aero"] .shell.web :is(aside, header) {
+  background: var(--aero-chrome);
+  border-color: var(--winter-border);
+  box-shadow: inset 0 1px var(--aero-edge);
+}
+.web-document[data-theme="aero"] .shell.web .panel:not(.profile, .dl-profile, .metrics, .dl-stats) {
+  background-image: var(--aero-glass);
+  border-color: var(--winter-border);
+  box-shadow: var(--aero-glass-shadow);
+}
+.web-document[data-theme="aero"] .shell.web .panel-top {
+  background-image: var(--aero-chrome);
+  border-bottom: 1px solid var(--winter-divider);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+.web-document[data-theme="aero"] .shell.web :is(.metrics, .dl-stats, .profile, .dl-profile, .modal) {
+  box-shadow: var(--aero-glass-shadow);
+}
+.web-document[data-theme="aero"] .shell.web :is(.metrics > .metric, .dl-stats > .dl-stat, .winter-match-tile) {
+  background-image: var(--aero-glass);
+}
+.web-document[data-theme="aero"] .shell.web :is(.primary, .refresh, .game-trigger) {
+  color: var(--color-main);
+  background: var(--aero-button);
+  border-color: var(--winter-control-border);
+  box-shadow: inset 0 1px var(--aero-edge);
+}
+.web-document[data-theme="aero"] .shell.web :is(.primary, .refresh, .game-trigger):hover {
+  background: var(--aero-active);
+  border-color: var(--color-accent);
+}
+.web-document[data-theme="aero"] .shell.web :is(.nav-link[aria-current="page"], .game-options button[aria-pressed="true"],
+  .match-groups button[aria-pressed="true"], .segmented button[aria-pressed="true"]) {
+  background: var(--aero-active);
+  border-color: var(--winter-control-border);
+  box-shadow: inset 0 0 0 1px var(--aero-edge);
+}
+.web-document[data-theme="aero"] .shell.web :is(.tile, .winter-match-tile, .tabs button):hover {
+  background: var(--winter-hover);
+  color: var(--color-main);
+}
+.web-document[data-theme="aero"] .shell.web .profile .backdrop,
+.web-document[data-theme="aero"] .shell.web .dl-backdrop { opacity: .32; }
+
+/* Terminal 2000 — green phosphor, amber readings and flat CRT-style surfaces. */
+.web-document[data-theme="terminal"] {
+  --font-sans: 'Cascadia Mono', Consolas, Menlo, 'Courier New', monospace;
+  --color-main: #a4ef8c;
+  --color-muted: #86b77b;
+  --color-accent: #75f23b;
+  --color-win: #9bf36e;
+  --color-loss: #ff8b83;
+  --winter-background: #080b08;
+  --winter-sidebar: #0c130a;
+  --winter-card: #10190e;
+  --winter-raised: #152312;
+  --winter-inset: #0a1009;
+  --winter-primary: #a2ff65;
+  --winter-border: #407a31;
+  --winter-divider: #2d5423;
+  --winter-control-border: #528c40;
+  --winter-selected: #1c3b15;
+  --winter-hover: #1b2c16;
+  --winter-track: #293e22;
+  --winter-blue: #86dca2;
+  --winter-gold: #f6c34d;
+  --winter-orange: #eda95b;
+  --winter-neutral: #83a67c;
+  --winter-win-bg: #183312;
+  --winter-loss-bg: #3d201e;
+  --winter-contrast: #081004;
+  --winter-chart-fill: #75f23b20;
+  --winter-shadow: #00000085;
+  --winter-modal-overlay: #050805dd;
+  --winter-art-overlay: #0c130ae0;
+  --radius: 0px;
+  --terminal-lines: repeating-linear-gradient(0deg, transparent 0 3px, #75f23b09 3px 4px);
+  --terminal-glow: #75f23b55;
+}
+
+.web-document[data-theme="terminal"] .shell.web,
+.web-document[data-theme="terminal"] .shell.web :is(aside, header, .panel:not(.profile, .dl-profile)) {
+  background-image: var(--terminal-lines);
+}
+.web-document[data-theme="terminal"] .shell.web :is(.panel, header, aside) {
+  border-color: var(--winter-border);
+}
+.web-document[data-theme="terminal"] .shell.web :is(.panel, .modal, .nav-link, .game-trigger, .game-options button,
+  .primary, .refresh, .icon-button, .user, .match-groups, .match-groups button, .segmented, .segmented button,
+  input, select, .switch, .switch::after, .notice, .result, .chart-tip, .recharts-default-tooltip,
+  .mobile-match-card, .favorite, .dl-featured, .dl-search, .dl-recent button, .dl-heroes button, .dl-records > div,
+  .details-grid div, .samples div) { border-radius: 0; }
+.web-document[data-theme="terminal"] .shell.web :is(.brand, h1, h2, h3) {
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+.web-document[data-theme="terminal"] .shell.web :is(.brand, h1) {
+  color: var(--color-accent);
+  text-shadow: 0 0 8px var(--terminal-glow);
+}
+.web-document[data-theme="terminal"] .shell.web .brand img { filter: grayscale(1) sepia(1) hue-rotate(58deg) saturate(2); }
+.web-document[data-theme="terminal"] .shell.web .nav-link { border-color: var(--winter-divider); }
+.web-document[data-theme="terminal"] .shell.web :is(.nav-link, .match-groups button, .segmented button, .game-options button) {
+  transition-property: border-color;
+}
+.web-document[data-theme="terminal"] .shell.web :is(.nav-link[aria-current="page"], .match-groups button[aria-pressed="true"],
+  .segmented button[aria-pressed="true"], .game-options button[aria-pressed="true"]) {
+  color: var(--winter-contrast);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: none;
+}
+.web-document[data-theme="terminal"] .shell.web :is(.nav-link[aria-current="page"] svg, .match-groups button[aria-pressed="true"] small) {
+  color: var(--winter-contrast);
+}
+.web-document[data-theme="terminal"] .shell.web .panel-top {
+  border-bottom: 1px solid var(--winter-border);
+  background: var(--winter-raised);
+}
+.web-document[data-theme="terminal"] .shell.web :is(.metric strong, .dl-stat strong, .record-card > strong) {
+  color: var(--color-accent);
+  letter-spacing: -.035em;
+}
+.web-document[data-theme="terminal"] .shell.web .metric:last-child strong.text-loss { color: var(--color-loss); }
+.web-document[data-theme="terminal"] .shell.web .metric:last-child strong.text-win { color: var(--color-win); }
+.web-document[data-theme="terminal"] .shell.web .profile .backdrop,
+.web-document[data-theme="terminal"] .shell.web .dl-backdrop { opacity: .27; filter: saturate(.55); }
+@media (max-width: 820px) {
+  .web-document[data-theme="terminal"] .shell.web .nav-link { letter-spacing: 0; }
+  .web-document[data-theme="terminal"] .shell.web .metric strong { font-size: 20px; }
+}

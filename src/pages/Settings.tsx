@@ -5,6 +5,7 @@ import { Preferences } from '../components/Preferences'
 import { Modal } from '../components/Modal'
 import { web } from '../services/native'
 import type { Theme } from '../types/tracker'
+import { themeLabels } from '../data/ru'
 
 export default function Settings({ compact, setCompact, theme, setTheme }: {
   compact: boolean
@@ -48,8 +49,7 @@ export default function Settings({ compact, setCompact, theme, setTheme }: {
       {web && <div className="setting">
         <label htmlFor="theme"><strong>Тема оформления</strong></label>
         <select id="theme" className="ml-auto" value={theme} onChange={e => setTheme(e.target.value as Theme)}>
-          <option value="winter">Winter 2021</option>
-          <option value="dark">Тёмная</option>
+          {Object.entries(themeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>}
       <div className="setting"><strong>Язык</strong><select className="ml-auto" aria-label="Язык"><option value="ru">Русский</option></select></div>

@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { Chrome } from './components/Chrome'
 import { Modal } from './components/Modal'
 import { MatchInfo } from './components/Matches'
-import { labels } from './data/ru'
+import { labels, themeLabels } from './data/ru'
 import Home from './pages/Home'
 import type { Match, Navigate, Page, Theme, WindowSize } from './types/tracker'
 import './styles/shell.css'
@@ -18,6 +18,7 @@ import { useDeadlock } from './state/Deadlock'
 import type { DeadlockPage, Game } from './services/deadlock'
 import { web } from './services/native'
 import './styles/web.css'
+import './styles/retro.css'
 
 const History = lazy(() => import('./pages/History'))
 const Heroes = lazy(() => import('./pages/Heroes'))
@@ -44,7 +45,10 @@ export default function App() {
   const [period, setPeriod] = useState<WindowSize>(20)
   const [hero, setHero] = useState<string>()
   const [match, setMatch] = useState<Match>()
-  const [theme, setTheme] = useState<Theme>(() => web && localStorage.getItem('tracker.theme') === 'dark' ? 'dark' : 'winter')
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = web ? localStorage.getItem('tracker.theme') : null
+    return saved && Object.prototype.hasOwnProperty.call(themeLabels, saved) ? saved as Theme : 'winter'
+  })
   useLayoutEffect(() => {
     if (!web) return
     const root = document.documentElement

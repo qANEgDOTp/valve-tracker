@@ -1,8 +1,14 @@
-import type { Page } from '../types/tracker'
+import type { Page, Theme } from '../types/tracker'
 
 export const labels: Record<Page, string> = {
   home: 'Главная', matches: 'История матчей', heroes: 'Герои',
   matchups: 'Матчапы', teammates: 'Тиммейты', analytics: 'Аналитика', rating: 'Рейтинг MMR', settings: 'Настройки',
+}
+export const themeLabels: Record<Theme, string> = {
+  winter: 'Winter 2021',
+  dark: 'Тёмная',
+  aero: 'Frutiger Aero',
+  terminal: 'Terminal 2000',
 }
 export const modes: Record<string, string> = {
   ranked:'Рейтинговый', allpick:'All Pick', normal:'Обычный', turbo:'Турбо', 0:'—', 2:'Captains Mode', 3:'Random Draft',
