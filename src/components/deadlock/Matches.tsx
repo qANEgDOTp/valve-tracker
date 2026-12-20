@@ -4,10 +4,11 @@ import { Modal } from '../Modal'
 import { HeroArt, Result } from './Shared'
 import { heroName, matchDuration, mode, score, show, when, type HeroMap, type OpenMatch } from '../../utils/deadlock'
 import { loadDeadlockMatch, type DeadlockDetail, type DeadlockMatch } from '../../services/deadlock'
+import { web } from '../../services/native'
 
 export function DeadlockMatches({rows,heroes,open}:{rows:readonly DeadlockMatch[];heroes:HeroMap;open:OpenMatch}) {
   if (!rows.length) return <p className="empty">Нет матчей по этим условиям.</p>
-  return <div className="scroll-table dl-match-table"><table>
+  return <><div className="scroll-table dl-match-table"><table>
     <thead><tr>{['Герой','Результат','Режим','Дата','Длительность','У / С / А','Ценность'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
     <tbody>{rows.map(match=><tr key={match.match_id} onClick={()=>open(match)}>
       <td><button type="button" className="dl-table-hero link" onClick={event=>{event.stopPropagation();open(match)}}>
@@ -17,6 +18,19 @@ export function DeadlockMatches({rows,heroes,open}:{rows:readonly DeadlockMatch[
       <td>{score(match)}</td><td>{show(match.net_worth)}</td>
     </tr>)}</tbody>
   </table></div>
+  {web && <div className="mobile-match-list">
+    {rows.map(match=><button key={match.match_id} type="button" className="mobile-match-card" onClick={()=>open(match)}>
+      <div className="mobile-match-head"><span className="portrait"><HeroArt id={match.hero_id} heroes={heroes}/>{heroName(match.hero_id,heroes)}</span><Result match={match}/></div>
+      <span className="text-muted">{when(match,true)} · {mode(match)}</span>
+      <dl className="mobile-match-stats">
+        <div><dt>У / С / А</dt><dd>{score(match)}</dd></div>
+        <div><dt>Длительность</dt><dd>{matchDuration(match.match_duration_s)}</dd></div>
+        <div><dt>Ценность</dt><dd>{show(match.net_worth)}</dd></div>
+        <div><dt>Матч</dt><dd>№{match.match_id}</dd></div>
+      </dl>
+    </button>)}
+  </div>}
+  </>
 }
 
 const teamNames = {Team0:'Команда 1',Team1:'Команда 2'}

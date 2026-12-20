@@ -1,5 +1,7 @@
 # Valve Tracker 0.8.4
 
+Веб-версия для GitHub Pages и iPhone описана в [WEB.md](WEB.md).
+
 Неофициальное приложение для Windows 11 x64 с темой Winter 2021. История Dota 2 загружается из OpenDota, история Deadlock из Deadlock API. История матчей и записи MMR остаются на этом компьютере.
 
 ## Как начать

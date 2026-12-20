@@ -10,23 +10,27 @@ const sample: Account = {
   interval: 0, days: 0, goal: null, complete: true,
 }
 const demoRatings: Rating[] = demo.ratings.map((r, i) => ({ ...r, id: i+1 }))
+const blank: Account = { id:0, name:'Выберите аккаунт', avatar:null, tier:null, synced:null, interval:0, days:0, goal:null, complete:true }
+const initialAccount = api.web ? blank : sample
+const initialHistory = api.web ? [] : demo.matches
+const initialRatings = api.web ? [] : demoRatings
 function useStore() {
   const [profiles, setProfiles] = useState<Account[]>([])
-  const [current, setCurrent] = useState(sample)
-  const [history, setHistory] = useState<Match[]>(demo.matches)
+  const [current, setCurrent] = useState(initialAccount)
+  const [history, setHistory] = useState<Match[]>(initialHistory)
   const [group, setGroup] = useState<MatchView>('ranked')
   const groups = useMemo(() => splitHistory(history), [history])
   const matches = groups[group]
-  const referenceTime = current.id ? Date.now() : demo.matches[0]!.time
+  const referenceTime = current.id || api.web ? Date.now() : demo.matches[0]!.time
   function chooseGroup(value: MatchView) {
     setGroup(value)
     localStorage.setItem('tracker.group.' + current.id, value)
   }
-  const [ratings, setRatings] = useState<Rating[]>(demoRatings)
+  const [ratings, setRatings] = useState<Rating[]>(initialRatings)
   const [progress, setProgress] = useState<number | null>(null)
   const [scanning, setScanning] = useState(false)
   const [error, setError] = useState('')
-  const [ready, setReady] = useState(!api.desktop)
+  const [ready, setReady] = useState(!api.desktop && !api.web)
   const serial = useRef(0)
   const running = useRef(false)
   const rows = useMemo(() => heroStats(matches), [matches])
@@ -36,10 +40,10 @@ function useStore() {
   async function select(id: number) {
     const turn = ++serial.current
     try {
-      const list = api.desktop ? await api.accounts() : []
-      const account = list.find(a => a.id === id) ?? sample
-      const games = account.id ? await api.history(account.id) : demo.matches
-      const mmr = account.id ? await api.request<Rating[]>('ratings', { id: account.id }) : demoRatings
+      const list = api.desktop || api.web ? await api.accounts() : []
+      const account = list.find(a => a.id === id) ?? initialAccount
+      const games = account.id ? await api.history(account.id) : initialHistory
+      const mmr = account.id ? await api.request<Rating[]>('ratings', { id: account.id }) : initialRatings
       if (turn !== serial.current) return
       setProfiles(list)
       setCurrent(account)

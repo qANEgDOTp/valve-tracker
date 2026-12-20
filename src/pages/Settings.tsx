@@ -3,6 +3,7 @@ import { accountID } from '../services/opendota'
 import { useTracker } from '../state/Tracker'
 import { Preferences } from '../components/Preferences'
 import { Modal } from '../components/Modal'
+import { web } from '../services/native'
 
 export default function Settings({ compact, setCompact }: { compact: boolean; setCompact: (value: boolean) => void }) {
   const { current, profiles, select, sync, clear, setError, busy } = useTracker()
@@ -20,8 +21,8 @@ export default function Settings({ compact, setCompact }: { compact: boolean; se
           onChange={e => setText(e.target.value)} placeholder="SteamID64 или Account ID" />
         <button disabled={!valid || busy} className="primary">Подключить</button>
       </form>
-      <p className="text-muted mb-3">{text && !valid ? 'Проверьте номер. Нужны только цифры.' : 'Только открытая статистика OpenDota. Пароль Steam не требуется.'}</p>
-      {[...profiles, { id: 0, name: 'Демопрофиль' }].map(p => <div key={p.id} className="setting">
+      <p className="text-muted mb-3">{text && !valid ? 'Проверьте номер. Нужны только цифры.' : web ? 'Открытая статистика OpenDota и Deadlock API. Аккаунты сохраняются в этом браузере.' : 'Только открытая статистика OpenDota. Пароль Steam не требуется.'}</p>
+      {(web ? profiles : [...profiles, { id: 0, name: 'Демопрофиль' }]).map(p => <div key={p.id} className="setting">
         <div><strong>{p.name}</strong><p>{p.id ? 'Account ID · ' + p.id : 'Вымышленные данные'}</p></div>
         {p.id === current.id ? <span>Выбран</span> : <button className="link ml-auto" disabled={busy} onClick={() => { setError(''); void select(p.id) }}>Выбрать</button>}
       </div>)}

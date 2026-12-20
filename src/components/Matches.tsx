@@ -7,6 +7,7 @@ import { number } from '../utils/format'
 import { date, duration, hour, kda, matchDate } from '../utils/format'
 import { ratio } from '../utils/stats'
 import type { Match, Navigate } from '../types/tracker'
+import { web } from '../services/native'
 
 function Result({ won }: { won: boolean | null }) {
   if (won == null) return <span>—</span>
@@ -17,7 +18,8 @@ function Score({ game }: { game: Match }) {
 }
 
 export function MatchList({ rows, open, extended }: { extended?: boolean; rows: Match[]; open: (m: Match) => void }) {
-  return <div className={extended ? "match-table extended" : "match-table"}>
+  return <>
+    <div className={extended ? "match-table extended" : "match-table"}>
     <div className="match-row columns" aria-hidden="true">
       <span>Герой</span><span>Результат</span><span>K / D / A</span><span>KDA</span>
       <span>GPM</span><span>XPM</span><span>Время</span><span>Режим</span><span>Дата</span>{extended && <><span>Крипы</span><span>Предметы</span></>}
@@ -31,7 +33,21 @@ export function MatchList({ rows, open, extended }: { extended?: boolean; rows: 
       {extended && <><span>{number(m.creeps)}</span><Items ids={m.items} /></>}
       <ChevronRight size={16} />
     </button>)}
-  </div>
+    </div>
+    {web && <div className="mobile-match-list">
+      {rows.map(m=><button key={m.id} type="button" className="mobile-match-card" onClick={()=>open(m)}>
+        <div className="mobile-match-head"><span className="portrait"><Artwork asset={'heroes:'+m.hero.id}/>{m.hero.name}</span><Result won={m.won}/></div>
+        <span className="text-muted">{matchDate(m.time)} · {hour(m.time)} · {modeLabel(m.mode)}</span>
+        <dl className="mobile-match-stats">
+          <div><dt>K / D / A</dt><dd><Score game={m}/></dd></div>
+          <div><dt>Время</dt><dd>{duration(m.duration)}</dd></div>
+          <div><dt>KDA</dt><dd>{kda(ratio(m))}</dd></div>
+          <div><dt>GPM / XPM</dt><dd>{number(m.gpm)} / {number(m.xpm)}</dd></div>
+        </dl>
+        {extended && <div className="mobile-match-items"><span>Крипы · {number(m.creeps)}</span><Items ids={m.items}/></div>}
+      </button>)}
+    </div>}
+  </>
 }
 
 export function MatchInfo({ match: m, navigate }: { match: Match; navigate: Navigate }) {

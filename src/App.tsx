@@ -16,6 +16,8 @@ import './styles/deadlock.css'
 import { Deadlock } from './pages/Deadlock'
 import { useDeadlock } from './state/Deadlock'
 import type { DeadlockPage, Game } from './services/deadlock'
+import { web } from './services/native'
+import './styles/web.css'
 
 const History = lazy(() => import('./pages/History'))
 const Heroes = lazy(() => import('./pages/Heroes'))
@@ -24,21 +26,49 @@ const Matchups = lazy(() => import('./pages/Matchups'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 const Rating = lazy(() => import('./pages/Rating'))
 const Settings = lazy(() => import('./pages/Settings'))
+const webPages: Page[] = ['home','matches','heroes','analytics','rating','settings']
+const deadlockPages: DeadlockPage[] = ['home','matches','heroes','analytics']
+function webRoute() {
+  const [,game,page] = location.hash.split('/')
+  if (game === 'deadlock' && deadlockPages.includes(page as DeadlockPage)) return {game, page: page as DeadlockPage} as const
+  if (game === 'dota' && webPages.includes(page as Page)) return {game, page: page as Page} as const
+}
 
 export default function App() {
   const { current, progress, scanning, cancel, error, setError, ready, matches, group, historyCount, groups, chooseGroup } = useTracker()
-  const [page, setPage] = useState<Page>('home')
-  const [deadlockPage, setDeadlockPage] = useState<DeadlockPage>('home')
-  const [game, setGame] = useState<Game>(()=>localStorage.getItem('tracker.game')==='deadlock'?'deadlock':'dota')
+  const [page, setPage] = useState<Page>(()=>web && webRoute()?.game === 'dota' ? webRoute()!.page : 'home')
+  const [deadlockPage, setDeadlockPage] = useState<DeadlockPage>(()=>web && webRoute()?.game === 'deadlock' ? webRoute()!.page as DeadlockPage : 'home')
+  const [game, setGame] = useState<Game>(()=> (web ? webRoute()?.game : undefined) ?? (localStorage.getItem('tracker.game')==='deadlock'?'deadlock':'dota'))
   const isDeadlock = game === 'deadlock'
   const deadlock = useDeadlock(isDeadlock && ready, current.id)
   const [period, setPeriod] = useState<WindowSize>(20)
   const [hero, setHero] = useState<string>()
   const [match, setMatch] = useState<Match>()
-  const [compact, setCompact] = useState(() => localStorage.getItem('tracker.compact') !== '0')
+  const [compact, setCompact] = useState(() => web ? localStorage.getItem('tracker.compact') === '1' : localStorage.getItem('tracker.compact') !== '0')
   useEffect(() => { localStorage.setItem('tracker.compact', compact ? '1' : '0') }, [compact])
   useEffect(() => { setMatch(undefined); setHero(undefined) }, [current.id])
   const content = useRef<HTMLElement>(null)
+  useEffect(()=>{
+    if (!web) return
+    function changed() {
+      const route=webRoute()
+      if (!route) return
+      setGame(route.game)
+      if (route.game==='deadlock') setDeadlockPage(route.page)
+      else setPage(route.page)
+      setMatch(undefined)
+      setHero(undefined)
+      content.current?.scrollTo(0,0)
+    }
+    window.addEventListener('hashchange',changed)
+    return ()=>window.removeEventListener('hashchange',changed)
+  },[])
+  useEffect(()=>{
+    if (!web) return
+    const hash='#/'+game+'/'+(isDeadlock?deadlockPage:page)
+    if (location.hash!==hash) history.replaceState(null,'',hash)
+    localStorage.setItem('tracker.game',game)
+  },[game,page,deadlockPage,isDeadlock])
   function chooseGame(value: Game) {
     if (value === game) return
     localStorage.setItem('tracker.game',value)
@@ -77,6 +107,10 @@ export default function App() {
           {group === 'opendota' && !['settings','rating','teammates'].includes(page) &&
             <div className="notice site-note">По правилам OpenDota · матчи из разных групп дольше 6 минут с известным исходом. Турбо и события исключены.</div>}
           {!ready ? <p>Загрузка локальных данных…</p> :
+           web && !current.id && page!=='settings' ?
+             <section className="panel padded"><h2>Подключите Steam-аккаунт</h2><p className="text-muted my-3">Введите Account ID или SteamID64, чтобы загрузить свою открытую историю.</p><button className="primary" onClick={()=>navigate('settings')}>Подключить аккаунт</button></section> :
+           web && !historyCount && !['settings','rating'].includes(page) ?
+             <section className="panel padded"><h2>Нет данных о матчах</h2><p className="text-muted my-3">Обновите статистику или проверьте доступность истории в OpenDota.</p><button className="link" onClick={()=>navigate('settings')}>Настройки аккаунта</button></section> :
            !matches.length && historyCount > 0 && !['settings','rating','teammates','matchups','analytics'].includes(page) ?
              <section className="panel padded">
                <h2>{group === 'ranked' ? 'Рейтинговых матчей пока нет' : 'В этой группе пока нет матчей'}</h2>

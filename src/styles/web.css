@@ -1,0 +1,141 @@
+.web-mobile-game, .mobile-match-list { display: none; }
+.shell.web .content { min-width: 0; }
+.shell.web .scroll-table { max-width: 100%; }
+.shell.web img[data-pending] { opacity: 0; }
+
+@media (max-width: 820px) {
+  .shell.web, .shell.web.compact, .shell.web:not(.compact), .shell.web:has(header .match-groups) {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr) auto;
+    height: 100vh;
+    height: 100dvh;
+  }
+  .shell.web header, .shell.web header:has(.match-groups) {
+    grid-row: 1;
+    grid-column: 1;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: calc(9px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 9px max(12px,env(safe-area-inset-left));
+    min-width: 0;
+    position: relative;
+  }
+  .shell.web header h1 { flex: 1; min-width: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; }
+  .shell.web header > .icon-button, .shell.web header > .spacer, .shell.web .sync-state { display: none; }
+  .shell.web .refresh { width: 36px; height: 36px; padding: 0; }
+  .shell.web .refresh span:not(.plus-icon) { display: none; }
+  .shell.web .account { padding-left: 4px; border-left: 0; flex: none; }
+  .shell.web .account .user > span { display: none; }
+  .shell.web .account .popover { width: min(260px, 85vw); white-space: normal; }
+  .shell.web .web-mobile-game { display: block; flex: none; }
+  .shell.web .web-mobile-game .game-switch { margin: 0; }
+  .shell.web .web-mobile-game .game-trigger { min-height: 36px; padding: 7px; gap: 5px; }
+  .shell.web .web-mobile-game .game-trigger > span { display: block; font-size: 12px; }
+  .shell.web .web-mobile-game .game-trigger > svg:first-child { width: 16px; height: 16px; }
+  .shell.web .web-mobile-game .game-trigger > svg:last-child { display: none; }
+  .shell.web .web-mobile-game .game-options { right: 0; left: auto; }
+  .shell.web header .match-groups {
+    position: static;
+    order: 10;
+    width: 100%;
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 4px;
+  }
+  .shell.web header .match-groups button {
+    min-width: 0;
+    justify-content: center;
+    padding-inline: 5px;
+    white-space: normal;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .shell.web header .match-groups button:last-child { margin-left: 0; }
+  .shell.web header .match-groups button:last-child::before { display: none; }
+  .shell.web header .match-groups small { display: inline; font-size: 11px; }
+  .shell.web aside {
+    grid-row: 3;
+    grid-column: 1;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    padding: 5px max(7px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));
+    z-index: 4;
+  }
+  .shell.web aside .brand, .shell.web aside > .game-switch, .shell.web aside .about { display: none; }
+  .shell.web aside nav { flex-direction: row; justify-content: space-around; padding: 0; gap: 2px; overflow: visible; }
+  .shell.web aside .nav-link {
+    display: flex; flex-direction: column; flex: 1 1 0; min-width: 0;
+    height: 53px; align-items: center; justify-content: center; padding: 3px 2px;
+    gap: 4px; border-radius: 6px; margin: 0; font-size: 10.5px; text-align: center;
+  }
+  .shell.web aside .nav-link svg { width: 19px; height: 19px; }
+  .shell.web aside .nav-link span { display: block; white-space: normal; line-height: 1.05; overflow-wrap: anywhere; }
+  .shell.web aside .nav-rating { display: none; }
+  .shell.web main { grid-row: 2; grid-column: 1; min-height: 0; min-width: 0; overscroll-behavior: contain; }
+  .shell.web .content { padding: 12px max(12px,env(safe-area-inset-right)) 18px max(12px,env(safe-area-inset-left)); gap: 12px; width: 100%; }
+  .shell.web .panel, .shell.web .board, .shell.web .dl-board { min-width: 0; }
+  .shell.web .padded { padding: 14px; }
+  .shell.web .winter-intro, .shell.web .board, .shell.web .dl-intro, .shell.web .dl-board { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .shell.web .profile { padding: 16px; min-height: 155px; }
+  .shell.web .profile .identity h2 { max-width: 45vw; font-size: 23px; white-space: normal; overflow-wrap: anywhere; }
+  .shell.web .profile .identity { max-width: 75%; }
+  .shell.web .profile .avatar { width: 66px; }
+  .shell.web .profile .favorite { bottom: 8px; right: 8px; }
+  .shell.web .winter-rating { grid-template-columns: 1fr; }
+  .shell.web .metrics, .shell.web .dl-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .shell.web .dl-stats > .dl-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .shell.web .metrics > .metric, .shell.web .dl-stats > .dl-stat { padding: 11px; white-space: normal; gap: 5px; }
+  .shell.web .metric > span { font-size: 12px; gap: 5px; }
+  .shell.web .metric strong, .shell.web .metric.total strong { font-size: 21px; overflow-wrap: anywhere; }
+  .shell.web .metric .spark { max-width: 30%; }
+  .shell.web .top-list { grid-template-columns: minmax(0,1fr); }
+  .shell.web .trend { min-height: 290px; }
+  .shell.web .trend-info { gap: 8px; }
+  .shell.web .trend-info .key { margin-left: 0; white-space: normal; }
+  .shell.web .chart { min-width: 0; margin-inline: 8px; }
+  .shell.web .daily-chart, .shell.web .rating-chart { height: 250px; }
+  .shell.web .dl-graph { height: 200px; }
+  .shell.web .segmented { flex-wrap: wrap; max-width: 100%; }
+  .shell.web .segmented button { min-width: 32px; font-size: 12px; padding-inline: 7px; }
+  .shell.web .filters, .shell.web .dl-filters { gap: 8px; }
+  .shell.web .filters > select, .shell.web .dl-filters > select { max-width: 100%; flex: 1 1 130px; }
+  .shell.web .search, .shell.web .dl-search { max-width: 100%; flex-basis: 100%; }
+  .shell.web .match-table, .shell.web .dl-match-table { display: none; }
+  .shell.web .mobile-match-list { display: grid; gap: 9px; padding: 0 11px 11px; }
+  .shell.web .mobile-match-card {
+    display: grid; text-align: left; gap: 7px; background: var(--winter-inset);
+    border: 1px solid var(--border); border-radius: 8px; min-width: 0; padding: 10px;
+  }
+  .shell.web .mobile-match-card:hover { background: var(--winter-hover); }
+  .shell.web .mobile-match-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .shell.web .mobile-match-head .portrait { min-width: 0; overflow-wrap: anywhere; }
+  .shell.web .mobile-match-head .result { flex: none; font-size: 11px; }
+  .shell.web .mobile-match-card > .text-muted { font-size: 12px; }
+  .shell.web .mobile-match-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .shell.web .mobile-match-stats dt { font-size: 11px; color: var(--color-muted); }
+  .shell.web .mobile-match-stats dd { font-weight: 580; overflow-wrap: anywhere; }
+  .shell.web .mobile-match-items { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--color-muted); }
+  .shell.web .gallery, .shell.web .dl-heroes, .shell.web .dl-recent, .shell.web .winter-recent { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .shell.web .dl-recent button, .shell.web .dl-heroes button { min-width: 0; overflow-wrap: anywhere; }
+  .shell.web .dl-heroes button > span:not(.dl-art) { flex-wrap: wrap; }
+  .shell.web .hero-detail { grid-template-columns: minmax(0,1fr); }
+  .shell.web .hero-detail img { width: min(100%,250px); }
+  .shell.web .samples, .shell.web .details-grid, .shell.web .modal.wide .details-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .shell.web .compare { grid-template-columns: minmax(0,1fr); }
+  .shell.web .setting { flex-wrap: wrap; gap: 8px; }
+  .shell.web .setting > select { max-width: 100%; }
+  .shell.web .setting > div { min-width: 0; }
+  .shell.web .export .match-groups { flex-wrap: wrap; max-width: 100%; }
+  .shell.web .modal, .shell.web .modal.wide { width: calc(100vw - 18px); max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .shell.web .modal > div { padding: 15px; }
+  .shell.web .dl-detail-title { flex-wrap: wrap; }
+  .shell.web .dl-detail-title > div { min-width: 0; }
+  .shell.web .dl-identity { max-width: 68%; }
+  .shell.web .dl-identity h2 { font-size: clamp(20px,5vw,28px); }
+}
+@media (max-width: 365px) {
+  .shell.web .metrics > .metric, .shell.web .dl-stats > .dl-stat { padding: 9px; }
+  .shell.web .metric .spark { display: none; }
+  .shell.web .nav-link span { font-size: 10px; }
+  .shell.web .web-mobile-game .game-trigger > svg:first-child { display: none; }
+}

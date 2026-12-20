@@ -2,7 +2,7 @@ import { MatchGroups } from './MatchGroups'
 import { gamesLabel } from '../utils/format'
 import { useState } from 'react'
 import { useTracker } from '../state/Tracker'
-import { request } from '../services/native'
+import { request, web } from '../services/native'
 import { Modal } from './Modal'
 
 export function Preferences() {
@@ -22,7 +22,7 @@ export function Preferences() {
   async function download() {
     try {
       const path = await request<string>('export_csv', {id:current.id, group})
-      setMessage('Файл сохранён в ' + path)
+      setMessage(web ? 'Скачан файл '+path : 'Файл сохранён в ' + path)
     } catch (e) { setMessage(String(e)) }
   }
   return <>
