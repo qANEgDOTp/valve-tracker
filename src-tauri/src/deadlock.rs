@@ -24,7 +24,7 @@ impl DeadlockApi {
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(6))
             .timeout(Duration::from_secs(15))
-            .user_agent(concat!("DotaTracker/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("ValveTracker/", env!("CARGO_PKG_VERSION")))
             .build()?;
         Ok(Self {
             client,

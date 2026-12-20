@@ -1,4 +1,4 @@
-# Dota Tracker
+# Valve Tracker
 
 Сборка 0.3.0 для Windows 11 x64. Указания по запуску и сборке в [README.md](README.md).
 

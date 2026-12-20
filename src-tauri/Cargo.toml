@@ -1,6 +1,6 @@
 [package]
-name = "dota-tracker"
-version = "0.8.3"
+name = "valve-tracker"
+version = "0.8.4"
 edition = "2021"
 description = "Valve Tracker"
 publish = false

@@ -265,7 +265,7 @@ pub async fn export_csv(
         .path()
         .download_dir()
         .map_err(|_| "Не найдена папка загрузок")?
-        .join(format!("DotaTracker-{id}-{label}-{}.csv", now()));
+        .join(format!("ValveTracker-{id}-{label}-{}.csv", now()));
     std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)

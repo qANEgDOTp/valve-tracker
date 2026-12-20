@@ -37,7 +37,7 @@ impl Api {
             .timeout(Duration::from_secs(30))
             .connect_timeout(Duration::from_secs(9))
             .user_agent(concat!(
-                "DotaTracker/",
+                "ValveTracker/",
                 env!("CARGO_PKG_VERSION"),
                 " (personal desktop stats)"
             ))

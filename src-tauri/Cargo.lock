@@ -612,21 +612,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dota-tracker"
-version = "0.8.3"
-dependencies = [
- "base64 0.22.1",
- "httpdate",
- "reqwest 0.12.28",
- "rusqlite",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tokio",
-]
-
-[[package]]
 name = "dpi"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3589,6 +3574,21 @@ dependencies = [
  "js-sys",
  "serde_core",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "valve-tracker"
+version = "0.8.4"
+dependencies = [
+ "base64 0.22.1",
+ "httpdate",
+ "reqwest 0.12.28",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tokio",
 ]
 
 [[package]]

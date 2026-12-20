@@ -3,7 +3,7 @@ import type { Account, Match } from '../types/tracker'
 import { fromApi, type Raw } from './opendota'
 export const desktop = isTauri()
 export function request<T>(name: string, args: Record<string, unknown> = {}) {
-  return desktop ? invoke<T>(name, args) : Promise.reject(new Error('Откройте Dota Tracker.exe для подключения аккаунта.'))
+  return desktop ? invoke<T>(name, args) : Promise.reject(new Error('Откройте Valve Tracker.exe для подключения аккаунта.'))
 }
 export const accounts = () => request<Account[]>('accounts')
 export async function history(id: number): Promise<Match[]> {

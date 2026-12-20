@@ -234,7 +234,7 @@ fn offline_cache_and_quota() {
 #[test]
 #[ignore = "uses the linked account provided for this run"]
 fn live_deadlock_history_and_offline_cache() {
-    let id: u32 = std::env::var("DOTA_TRACKER_DEADLOCK_TEST_ID").unwrap().parse().unwrap();
+    let id: u32 = std::env::var("VALVE_TRACKER_DEADLOCK_TEST_ID").unwrap().parse().unwrap();
     let directory = Temp::new();
     let db = &directory.0;
     db.profile(id, &json!({"profile":{"account_id":id}})).unwrap();
@@ -251,7 +251,7 @@ fn live_deadlock_history_and_offline_cache() {
         let names = data["heroes"].as_array().unwrap();
         assert!(names.iter().any(|hero| hero["images"]["icon_image_small_webp"].is_string()));
         assert!(data["profile"]["name"].is_string());
-        if let Ok(mid) = std::env::var("DOTA_TRACKER_DEADLOCK_TEST_MATCH") {
+        if let Ok(mid) = std::env::var("VALVE_TRACKER_DEADLOCK_TEST_MATCH") {
             let mid: u64 = mid.parse().unwrap();
             assert!(rows.iter().any(|row| row["match_id"] == mid));
             let details = crate::deadlock::match_details(db,&api,id,mid).await.unwrap();

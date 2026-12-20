@@ -53,5 +53,5 @@ fn main() {
             personal::export_csv
         ])
         .run(tauri::generate_context!())
-        .expect("Dota Tracker failed to start");
+        .expect("Valve Tracker failed to start");
 }

@@ -1,6 +1,6 @@
-# Изображения и справочники Dota Tracker
+# Изображения и справочники Valve Tracker
 
-Dota 2, персонажи и игровая графика принадлежат Valve. Dota Tracker — независимый трекер для личного использования. Нет связи с Valve или OpenDota. До публичного распространения следует отдельно проверить права на каждое изображение и условия использования. См. [соглашение Steam, раздел 2.D](https://store.steampowered.com/subscriber_agreement/).
+Dota 2, персонажи и игровая графика принадлежат Valve. Valve Tracker — независимый трекер для личного использования. Нет связи с Valve или OpenDota. До публичного распространения следует отдельно проверить права на каждое изображение и условия использования. См. [соглашение Steam, раздел 2.D](https://store.steampowered.com/subscriber_agreement/).
 
 - В `public/heroes` лежат все 128 портретов из текущего справочника. Источник — изображения из [общедоступного CDN игры](https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png). Остальные адреса отличаются именем героя перед расширением PNG.
 - Медаль `public/profile/rank_icon_6.png` взята из [публичных материалов интерфейса OpenDota](https://github.com/odota/web/blob/master/public/assets/images/dota2/rank_icons/rank_icon_6.png). Число звёзд указано текстом рядом с ней.
