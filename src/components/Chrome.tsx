@@ -100,7 +100,7 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
         })}
       </nav>
       <button className="about" onClick={() => setPopup('about')} aria-label="О приложении" title="О приложении">
-        <CircleHelp size={17} /><span>О приложении</span><small>v0.8.2</small>
+        <CircleHelp size={17} /><span>О приложении</span><small>v0.8.3</small>
       </button>
     </aside>
     <header onMouseDown={drag}>
@@ -138,7 +138,7 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
     </header>
     {children}
     {popup && <Modal title="Valve Tracker" close={() => setPopup(undefined)}>
-      <p className="mb-3 text-main">Valve Tracker · 0.8.2</p>
+      <p className="mb-3 text-main">Valve Tracker · 0.8.3</p>
       <p className="mb-3">Данные Deadlock загружаются через Deadlock API.</p>
       <p className="mb-3">В «Рейтинг» входят только рейтинговые матчи. Обычный All Pick вынесен отдельно. В «Остальных играх» доступны события, турбо и прочие режимы. «OpenDota» объединяет подходящие матчи из разных групп по правилам сайта.</p>
       <p>Независимое приложение для статистики Dota 2 и Deadlock. Данные Dota 2 поступают из OpenDota. Рейтинг MMR вводится вручную. Приложение не связано с Valve.</p>
