@@ -58,11 +58,11 @@ export default function Analytics({open}:{open:(match:Match)=>void}) {
       <div className="chart rating-chart">
         <ResponsiveContainer height="100%" width="100%" minWidth={0}>
           <AreaChart data={chart} margin={{top:15,right:25,bottom:5}}>
-            <CartesianGrid vertical={false} stroke="#363639" strokeDasharray="4 4"/>
-            <XAxis dataKey="time" tickFormatter={date} tick={{fill:'#aaaab1'}} minTickGap={28} tickMargin={8} axisLine={false} tickLine={false}/>
-            <YAxis tick={{fill:'#aaaab1'}} axisLine={false} tickLine={false} domain={field==='rate'?[0,100]:[0,'auto']} />
-            <Tooltip labelFormatter={v=>date(Number(v))} contentStyle={{backgroundColor:'#161618',borderColor:'#33333a'}} />
-            <Area name={metrics[field]} dataKey={field} type="linear" stroke="#6ac4ff" fill="#268ce73d" strokeWidth={2} dot={{r:2.4}} isAnimationActive={false}/>
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4"/>
+            <XAxis dataKey="time" tickFormatter={date} tick={{fill:'var(--color-muted)'}} minTickGap={28} tickMargin={8} axisLine={false} tickLine={false}/>
+            <YAxis tick={{fill:'var(--color-muted)'}} axisLine={false} tickLine={false} domain={field==='rate'?[0,100]:[0,'auto']} />
+            <Tooltip labelFormatter={v=>date(Number(v))} contentStyle={{backgroundColor:'var(--winter-sidebar)',borderColor:'var(--winter-control-border)'}} />
+            <Area name={metrics[field]} dataKey={field} type="linear" stroke="var(--color-accent)" fill="var(--winter-chart-fill)" strokeWidth={2} dot={{r:2.4}} isAnimationActive={false}/>
           </AreaChart>
         </ResponsiveContainer>
       </div>

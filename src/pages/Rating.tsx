@@ -69,11 +69,11 @@ export default function RatingPage() {
         <div className="chart rating-chart">
           <ResponsiveContainer height="100%" width="100%" minWidth={0}>
             <AreaChart data={visible} margin={{top:15,right:28,bottom:5}}>
-              <CartesianGrid vertical={false} stroke="#363639" strokeDasharray="4 4" />
-              <XAxis dataKey="time" tickFormatter={date} tick={{fill:'#aaaab1'}} minTickGap={26} tickMargin={8} axisLine={false} tickLine={false} />
-              <YAxis domain={['auto','auto']} tick={{fill:'#aaaab1'}} axisLine={false} tickLine={false} />
-              <Tooltip labelFormatter={v=>new Date(Number(v)).toLocaleString('ru-RU')} contentStyle={{backgroundColor:'#161618',borderColor:'#33333a'}} />
-              <Area name="MMR" dataKey="value" type="linear" stroke="#6ac4ff" fill="#268ce73d" strokeWidth={2.5} dot={visible.length<50} isAnimationActive={false} />
+              <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
+              <XAxis dataKey="time" tickFormatter={date} tick={{fill:'var(--color-muted)'}} minTickGap={26} tickMargin={8} axisLine={false} tickLine={false} />
+              <YAxis domain={['auto','auto']} tick={{fill:'var(--color-muted)'}} axisLine={false} tickLine={false} />
+              <Tooltip labelFormatter={v=>new Date(Number(v)).toLocaleString('ru-RU')} contentStyle={{backgroundColor:'var(--winter-sidebar)',borderColor:'var(--winter-control-border)'}} />
+              <Area name="MMR" dataKey="value" type="linear" stroke="var(--color-accent)" fill="var(--winter-chart-fill)" strokeWidth={2.5} dot={visible.length<50} isAnimationActive={false} />
             </AreaChart>
           </ResponsiveContainer>
         </div>}

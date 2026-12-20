@@ -37,13 +37,13 @@ export function Result({match}:{match:DeadlockMatch}) {
 
 export function StatRing({rate}:{rate:number|null}) {
   return <div className="dl-ring" style={{background:rate==null?undefined:
-    'conic-gradient(#b4a2ff '+rate+'%, #303858 0)'}}>
+    'conic-gradient(var(--color-accent) '+rate+'%, var(--winter-track) 0)'}}>
     <strong>{showRate(rate)}</strong>
   </div>
 }
 
 export function Stat({title,value,note}:{title:string;value:string;note?:string}) {
-  return <div className="panel dl-stat"><p>{title}</p><strong>{value}</strong>{note && <small>{note}</small>}</div>
+  return <div className="dl-stat"><p>{title}</p><strong>{value}</strong>{note && <small>{note}</small>}</div>
 }
 
 const windows=[10,20,50]
@@ -64,16 +64,16 @@ export function ResultsChart({rows,heroes,open}:{rows:readonly DeadlockMatch[];h
       {scoped.scored ? <div className="dl-graph">
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <AreaChart data={points} margin={{left:2,right:14,top:10,bottom:4}} aria-label="Винрейт за последние 10 матчей">
-            <defs><linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#a89aff" stopOpacity=".42"/><stop offset="100%" stopColor="#9188ff" stopOpacity=".03"/></linearGradient></defs>
-            <CartesianGrid stroke="#66709677" strokeDasharray="4 4" vertical={false}/>
+            <defs><linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--color-accent)" stopOpacity=".16"/><stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0"/></linearGradient></defs>
+            <CartesianGrid stroke="var(--border)" strokeDasharray="4 4" vertical={false}/>
             <XAxis dataKey="point" tickFormatter={index=>{const point=points[Number(index)-1];return point?when(point.match):''}}
-              stroke="#c2c6df" minTickGap={26} tickLine={false}/>
-            <YAxis domain={[0,100]} ticks={[0,25,50,75,100]} width={44} tickFormatter={n=>n+'%'} stroke="#c2c6df" tickLine={false}/>
+              stroke="var(--color-muted)" minTickGap={26} tickLine={false}/>
+            <YAxis domain={[0,100]} ticks={[0,25,50,75,100]} width={44} tickFormatter={n=>n+'%'} stroke="var(--color-muted)" tickLine={false}/>
             <Tooltip labelFormatter={index=>{const point=points[Number(index)-1];return point?'№'+point.match.match_id+' · '+when(point.match):''}}
               formatter={value=>[showRate(Number(value)), 'Винрейт']}
-              contentStyle={{background:'#303759', border:'1px solid #6e79a4',borderRadius:9}}/>
-            <Area type="linear" dataKey="rate" stroke="#c3b4ff" strokeWidth={2.3} fill={'url(#'+gradient+')'}
-              dot={{r:2.5,fill:'#d3c7ff'}} isAnimationActive={false}/>
+              contentStyle={{background:'var(--winter-sidebar)', border:'1px solid var(--winter-control-border)',borderRadius:9}}/>
+            <Area type="linear" dataKey="rate" stroke="var(--color-accent)" strokeWidth={2.3} fill={'url(#'+gradient+')'}
+              dot={{r:2.5,fill:'var(--color-accent)'}} isAnimationActive={false}/>
           </AreaChart>
         </ResponsiveContainer>
       </div> : <p className="empty">Нет данных для графика винрейта.</p>}

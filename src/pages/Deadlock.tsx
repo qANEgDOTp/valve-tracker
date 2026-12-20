@@ -82,13 +82,13 @@ function Overview({rows,heroes,open,profile,viewHistory,viewHeroes}:SectionProps
         <StatRing rate={stats.rate}/>
       </section>
     </div>
-    <div className="dl-stats">
+    <section className="panel dl-stats" aria-label="Общие показатели">
       <Stat title="Доступные матчи" value={rows.length?number(stats.count):missing}/>
       <Stat title="Победы / поражения" value={rows.length?number(stats.wins)+' / '+number(stats.losses):missing}/>
       <Stat title="Средний KDA" value={stats.kda==null?missing:showKda(stats.kda)}/>
       <Stat title="Средние убийства" value={stats.kills==null?missing:showAverage(stats.kills)}/>
       <Stat title="Средняя помощь" value={stats.assists==null?missing:showAverage(stats.assists)}/>
-    </div>
+    </section>
     <div className="dl-board">
       <ResultsChart {...{rows,heroes,open}}/>
       <section className="panel padded">

@@ -88,6 +88,7 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
         <img width="36" height="38" src="/mark.svg" alt="" draggable="false" />
         <span>Valve <b>Tracker</b></span>
       </div>
+      <GameSwitcher game={game} choose={chooseGame} />
       <nav aria-label="Основное меню">
         {(isDeadlock ? deadlockLinks : Object.keys(links) as Page[]).map(key => {
           const Icon = links[key]
@@ -99,7 +100,7 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
         })}
       </nav>
       <button className="about" onClick={() => setPopup('about')} aria-label="О приложении" title="О приложении">
-        <CircleHelp size={17} /><span>О приложении</span><small>v0.7.0</small>
+        <CircleHelp size={17} /><span>О приложении</span><small>v0.8.0</small>
       </button>
     </aside>
     <header onMouseDown={drag}>
@@ -118,7 +119,6 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
       }}>
         {player.id ? <RefreshCw size={16} /> : <span className="plus-icon">+</span>}<span>{player.id ? 'Обновить' : 'Добавить аккаунт'}</span>
       </button>
-      <GameSwitcher game={game} choose={chooseGame} />
       <div className="account" title={status}>
         <button className="user" onClick={() => setAccount(!account)} aria-expanded={account} aria-label="Меню профиля">
           {isDeadlock && !player.id ? <UserRound size={21}/> : <Artwork asset={player.id ? "avatar:" + (player.avatar || "") : player.avatar!} />}
@@ -138,7 +138,7 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
     </header>
     {children}
     {popup && <Modal title="Valve Tracker" close={() => setPopup(undefined)}>
-      <p className="mb-3 text-main">Valve Tracker · 0.7.0</p>
+      <p className="mb-3 text-main">Valve Tracker · 0.8.0</p>
       <p className="mb-3">Данные Deadlock загружаются через Deadlock API.</p>
       <p className="mb-3">В «Рейтинг» входят только рейтинговые матчи. Обычный All Pick вынесен отдельно. В «Остальных играх» доступны события, турбо и прочие режимы. «OpenDota» объединяет подходящие матчи из разных групп по правилам сайта.</p>
       <p>Независимое приложение для статистики Dota 2 и Deadlock. Данные Dota 2 поступают из OpenDota. Рейтинг MMR вводится вручную. Приложение не связано с Valve.</p>

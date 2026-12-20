@@ -44,17 +44,17 @@ export function Trend({ games, period, setPeriod, open }: TrendProps) {
         <AreaChart data={labels} margin={{ top: 10, bottom: 0, left: 1, right: 27 }}>
           <defs>
             <linearGradient id="fill-rate" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3eb2ff" stopOpacity={0.36} />
-              <stop offset="100%" stopColor="#3eb2ff" stopOpacity={0.015} />
+              <stop offset="0%" stopColor="var(--color-accent)" stopOpacity={0.16} />
+              <stop offset="100%" stopColor="var(--color-accent)" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="#39393d" strokeDasharray="4 4" />
+          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
           <XAxis type="number" dataKey="x" domain={[0, Math.max(1,points.length - 1)]} ticks={ticks} interval={0}
-            axisLine={false} tickLine={false} tick={{ fill: '#a2b6ce', fontSize: 13 }} tickMargin={10} height={28}
+            axisLine={false} tickLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 13 }} tickMargin={10} height={28}
             tickFormatter={i => labels[Number(i)]?.label ?? ''} />
-          <YAxis axisLine={false} tickLine={false} tick={{ fill: '#a2b6ce', fontSize: 13 }} width={57} tickMargin={7} ticks={[0,25,50,75,100]}
+          <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--color-muted)', fontSize: 13 }} width={57} tickMargin={7} ticks={[0,25,50,75,100]}
             domain={[0,100]} tickFormatter={n => n + '%'} />
-          <Tooltip isAnimationActive={false} cursor={{ stroke: '#5685a5', strokeDasharray: '4 4' }}
+          <Tooltip isAnimationActive={false} cursor={{ stroke: 'var(--winter-control-border)', strokeDasharray: '4 4' }}
             content={({ active, payload }) => {
               const p = payload?.[0]?.payload as typeof labels[number] | undefined
               if (!active || !p) return null
@@ -64,8 +64,8 @@ export function Trend({ games, period, setPeriod, open }: TrendProps) {
                 <p>Винрейт за {gamesLabel(p.window)} · {percent(p.value ?? NaN)}</p>
               </div>
             }} />
-          <Area type="monotone" dataKey="value" stroke="#5abafa" strokeWidth={2.6} fill="url(#fill-rate)"
-            dot={period <= 20 ? { fill: '#86d2ff', stroke: '#243d56', strokeWidth: 1.3, r: 3.3 } : false}
+          <Area type="monotone" dataKey="value" stroke="var(--color-accent)" strokeWidth={2.6} fill="url(#fill-rate)"
+            dot={period <= 20 ? { fill: 'var(--color-accent)', stroke: 'var(--winter-card)', strokeWidth: 1.3, r: 3.3 } : false}
             activeDot={{ r: 5 }} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
