@@ -3,7 +3,7 @@ import { UsersRound, Shield, UserRound } from 'lucide-react'
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { desktopWindow, web } from '../services/native'
 import {
-  ChartNoAxesCombined, ChevronDown, CircleHelp, CloudOff, Copy, FlaskConical,
+  CalendarDays, ChartNoAxesCombined, ChevronDown, CircleHelp, CloudOff, Copy, FlaskConical,
   History, LayoutGrid, Minus, PanelLeftClose, PanelLeftOpen, RefreshCw, Settings,
   Square, Swords, Trophy, X,
 } from 'lucide-react'
@@ -16,9 +16,10 @@ import { Modal } from './Modal'
 import { GameSwitcher } from './GameSwitcher'
 import type { DeadlockPage, Game } from '../services/deadlock'
 
-const links = { home: LayoutGrid, matches: History, heroes: Shield, matchups: Swords, teammates: UsersRound, analytics: ChartNoAxesCombined, rating: Trophy, settings: Settings }
+const links = { home: LayoutGrid, matches: History, heroes: Shield, matchups: Swords, teammates: UsersRound, analytics: ChartNoAxesCombined, recap: CalendarDays, rating: Trophy, settings: Settings }
 const deadlockLinks: readonly DeadlockPage[] = ['home','matches','heroes','analytics']
-const webLinks: Page[] = ['home','matches','heroes','analytics','rating','settings']
+const webLinks: Page[] = ['home','matches','heroes','analytics','recap','rating','settings']
+const mobileLabels: Partial<Record<Page,string>> = { matches: 'Матчи', analytics: 'Анализ', settings: 'Настр.' }
 const desktop = desktopWindow
 
 function drag(event: MouseEvent) {
@@ -90,12 +91,13 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
       </div>
       <GameSwitcher game={game} choose={chooseGame} />
       <nav aria-label="Основное меню">
-        {(isDeadlock ? deadlockLinks : web ? webLinks : Object.keys(links) as Page[]).map(key => {
+        {(isDeadlock ? deadlockLinks : web ? webLinks : (Object.keys(links) as Page[]).filter(key => key !== 'recap')).map(key => {
           const Icon = links[key]
+          const short = web && !isDeadlock ? mobileLabels[key] : undefined
           return <button key={key} className={'nav-link nav-' + key}
             aria-current={(isDeadlock ? deadlock.page : page) === key ? 'page' : undefined} title={labels[key]} aria-label={labels[key]}
             onClick={() => { if (isDeadlock) deadlock.navigate(key as DeadlockPage); else navigate(key) }}>
-            <Icon size={20} /><span>{labels[key]}</span>
+            <Icon size={20} /><span className={short ? "nav-desktop-label" : undefined}>{labels[key]}</span>{short && <span className="nav-mobile-label" aria-hidden="true">{short}</span>}
           </button>
         })}
         {web && isDeadlock && <button className="nav-link nav-settings" aria-label="Настройки" title="Настройки" onClick={openSettings}><Settings size={20}/><span>Настройки</span></button>}
@@ -110,7 +112,7 @@ export function Chrome({ page, navigate, compact, setCompact, game, chooseGame, 
       </button>
       <h1>{isDeadlock ? (deadlock.page === 'home' ? 'Deadlock' : labels[deadlock.page]) : labels[page]}</h1>
       {!web && !isDeadlock && !player.id && <button className="demo-tag" aria-label="Демоданные" title="Демоданные" onClick={() => setPopup('about')}><FlaskConical size={14} /><span>Демоданные</span></button>}
-      {!isDeadlock && page !== 'rating' && page !== 'settings' && page !== 'teammates' && <MatchGroups />}
+      {!isDeadlock && page !== 'rating' && page !== 'settings' && page !== 'teammates' && page !== 'recap' && <MatchGroups />}
       <div className="spacer" />
       <div className="sync-state" title={status}>{synced ? <i className="online-dot" /> : <CloudOff size={16} />}<span>{status}</span></div>
       <button className="refresh" disabled={updating} aria-label={player.id ? 'Обновить' : 'Добавить аккаунт'} title={player.id ? 'Обновить статистику' : 'Добавить аккаунт'} onClick={() => {

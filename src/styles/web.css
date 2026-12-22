@@ -1,4 +1,4 @@
-.web-mobile-game, .mobile-match-list { display: none; }
+.web-mobile-game, .mobile-match-list, .shell.web aside .nav-link .nav-mobile-label { display: none; }
 .shell.web .content { min-width: 0; }
 .shell.web .scroll-table { max-width: 100%; }
 .shell.web img[data-pending] { opacity: 0; }
@@ -94,6 +94,8 @@
   }
   .shell.web aside .nav-link svg { width: 19px; height: 19px; }
   .shell.web aside .nav-link span { display: block; white-space: normal; line-height: 1.05; overflow-wrap: anywhere; }
+  .shell.web aside .nav-link .nav-desktop-label { display: none; }
+  .shell.web aside .nav-link .nav-mobile-label { display: block; }
   .shell.web aside .nav-rating { display: none; }
   .shell.web main { grid-row: 2; grid-column: 1; min-height: 0; min-width: 0; overscroll-behavior: contain; }
   .shell.web .content { padding: 12px max(12px,var(--mobile-safe-right)) 18px max(12px,var(--mobile-safe-left)); gap: 12px; width: 100%; }

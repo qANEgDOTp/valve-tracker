@@ -2,7 +2,7 @@ import type { Page, Theme } from '../types/tracker'
 
 export const labels: Record<Page, string> = {
   home: 'Главная', matches: 'История матчей', heroes: 'Герои',
-  matchups: 'Матчапы', teammates: 'Тиммейты', analytics: 'Аналитика', rating: 'Рейтинг MMR', settings: 'Настройки',
+  matchups: 'Матчапы', teammates: 'Тиммейты', analytics: 'Аналитика', recap: 'Итоги', rating: 'Рейтинг MMR', settings: 'Настройки',
 }
 export const themeLabels: Record<Theme, string> = {
   winter: 'Winter 2021',

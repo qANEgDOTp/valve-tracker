@@ -25,9 +25,10 @@ const Heroes = lazy(() => import('./pages/Heroes'))
 const Teammates = lazy(() => import('./pages/Teammates'))
 const Matchups = lazy(() => import('./pages/Matchups'))
 const Analytics = lazy(() => import('./pages/Analytics'))
+const Recap = lazy(() => import('./pages/Recap'))
 const Rating = lazy(() => import('./pages/Rating'))
 const Settings = lazy(() => import('./pages/Settings'))
-const webPages: Page[] = ['home','matches','heroes','analytics','rating','settings']
+const webPages: Page[] = ['home','matches','heroes','analytics','recap','rating','settings']
 const deadlockPages: DeadlockPage[] = ['home','matches','heroes','analytics']
 function webRoute() {
   const [,game,page] = location.hash.split('/')
@@ -118,14 +119,14 @@ export default function App() {
           {error && <div className="notice warning" role="alert">{error}<button aria-label="Скрыть" onClick={() => setError('')}><X size={17} /></button></div>}
           {ready && current.id > 0 && !current.complete && historyCount > 0 && !error && progress === null &&
             <div className="notice">Сохранена часть истории. Обновите статистику для продолжения загрузки.</div>}
-          {group === 'opendota' && !['settings','rating','teammates'].includes(page) &&
+          {group === 'opendota' && !['settings','rating','teammates','recap'].includes(page) &&
             <div className="notice site-note">По правилам OpenDota · матчи из разных групп дольше 6 минут с известным исходом. Турбо и события исключены.</div>}
           {!ready ? <p>Загрузка локальных данных…</p> :
            web && !current.id && page!=='settings' ?
              <section className="panel padded"><h2>Подключите Steam-аккаунт</h2><p className="text-muted my-3">Введите Account ID или SteamID64, чтобы загрузить свою открытую историю.</p><button className="primary" onClick={()=>navigate('settings')}>Подключить аккаунт</button></section> :
-           web && !historyCount && !['settings','rating'].includes(page) ?
+           web && !historyCount && !['settings','rating','recap'].includes(page) ?
              <section className="panel padded"><h2>Нет данных о матчах</h2><p className="text-muted my-3">Обновите статистику или проверьте доступность истории в OpenDota.</p><button className="link" onClick={()=>navigate('settings')}>Настройки аккаунта</button></section> :
-           !matches.length && historyCount > 0 && !['settings','rating','teammates','matchups','analytics'].includes(page) ?
+           !matches.length && historyCount > 0 && !['settings','rating','teammates','matchups','analytics','recap'].includes(page) ?
              <section className="panel padded">
                <h2>{group === 'ranked' ? 'Рейтинговых матчей пока нет' : 'В этой группе пока нет матчей'}</h2>
                <p className="text-muted my-3">В сохранённой истории есть игры другой группы.</p>
@@ -133,7 +134,7 @@ export default function App() {
                  {fallback === 'ranked' ? 'Показать рейтинговые матчи' : fallback === 'allpick' ? 'Показать All Pick' : 'Показать остальные игры'}
                </button>
              </section> :
-           !historyCount && !['settings','rating','teammates','matchups','analytics'].includes(page) ?
+           !historyCount && !['settings','rating','teammates','matchups','analytics','recap'].includes(page) ?
              <section className="panel padded"><h2>Сохранённых матчей нет</h2><p className="text-muted my-3">Обновите историю или проверьте доступность статистики в Dota 2.</p><button className="link" onClick={() => navigate('settings')}>Настройки аккаунта</button></section> :
           <Suspense fallback={<p role="status">Открываем раздел…</p>}>
             {page === 'home' && <Home {...trend} navigate={navigate} />}
@@ -142,6 +143,7 @@ export default function App() {
             {page === 'teammates' && <Teammates open={setMatch} />}
             {page === 'matchups' && <Matchups key={group} open={setMatch} />}
             {page === 'analytics' && <Analytics open={setMatch} />}
+            {web && page === 'recap' && <Recap open={setMatch} />}
             {page === 'rating' && <Rating />}
             {page === 'settings' && <Settings compact={compact} setCompact={setCompact} theme={theme} setTheme={setTheme} />}
           </Suspense>}

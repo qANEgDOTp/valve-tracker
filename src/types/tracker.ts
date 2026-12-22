@@ -1,4 +1,4 @@
-export type Page = 'home' | 'matches' | 'heroes' | 'matchups' | 'teammates' | 'analytics' | 'rating' | 'settings'
+export type Page = 'home' | 'matches' | 'heroes' | 'matchups' | 'teammates' | 'analytics' | 'recap' | 'rating' | 'settings'
 export type Navigate = (page: Page, hero?: string) => void
 export type WindowSize = 10 | 20 | 50 | 100
 export type Theme = 'winter' | 'dark' | 'aero' | 'terminal'
